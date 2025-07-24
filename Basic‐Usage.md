@@ -30,8 +30,6 @@ bestlocator help pick-toggle
 <pre><code class="language-bash">bestlocator pick https://playwright.dev
 </code></pre>
 <h4>With Framework and Language Specification</h4>
-
-# Bestlocator with different frameworks & languages 
 <pre><code class="language-bash"># Playwright with different languages
 bestlocator pick https://saucedemo.com Playwright JavaScript
 bestlocator pick https://saucedemo.com Playwright TypeScript
@@ -164,49 +162,71 @@ bestlocator pick-toggle https://faucet.circle.com Playwright Python --ai --expla
 <h3>Playwright Examples</h3>
 <pre><code class="language-bash"># JavaScript (default)
 bestlocator pick https://saucedemo.com Playwright JavaScript
-# Output: await page.getByRole('button', { name: 'Login' }).click();
-
-# TypeScript
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-javascript">await page.getByRole('button', { name: 'Login' }).click();
+</code></pre>
+<pre><code class="language-bash"># TypeScript
 bestlocator pick https://saucedemo.com Playwright TypeScript
-# Output: await page.getByRole('button', { name: 'Login' }).click();
-
-# Python
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-typescript">await page.getByRole('button', { name: 'Login' }).click();
+</code></pre>
+<pre><code class="language-bash"># Python
 bestlocator pick https://saucedemo.com Playwright Python
-# Output: page.get_by_role("button", name="Login").click()
-
-# Java
-bestlocator pick https://saucedemo.com Playwright Java  
-# Output: page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login")).click();
-
-# C#
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-python">page.get_by_role("button", name="Login").click()
+</code></pre>
+<pre><code class="language-bash"># Java
+bestlocator pick https://saucedemo.com Playwright Java
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-java">page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login")).click();
+</code></pre>
+<pre><code class="language-bash"># C#
 bestlocator pick https://saucedemo.com Playwright C#
-# Output: await page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-csharp">await page.GetByRole(AriaRole.Button, new() { Name = "Login" }).ClickAsync();
 </code></pre>
 <h3>Selenium Examples</h3>
 <pre><code class="language-bash"># JavaScript
 bestlocator pick https://saucedemo.com Selenium JavaScript
-# Output: await driver.findElement(By.xpath("//button[text()='Login']")).click();
-
-# Python
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-javascript">driver.findElement(By.xpath("//button[text()='Login']")).click();
+</code></pre>
+<pre><code class="language-bash"># Python
 bestlocator pick https://saucedemo.com Selenium Python
-# Output: driver.find_element(By.XPATH, "//button[text()='Login']").click()
-
-# Java
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-python">driver.find_element(By.XPATH, "//button[text()='Login']").click()
+</code></pre>
+<pre><code class="language-bash"># Java
 bestlocator pick https://saucedemo.com Selenium Java
-# Output: driver.findElement(By.xpath("//button[text()='Login']")).click();
-
-# C#
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-java">driver.findElement(By.xpath("//button[text()='Login']")).click();
+</code></pre>
+<pre><code class="language-bash"># C#
 bestlocator pick https://saucedemo.com Selenium C#
-# Output: driver.FindElement(By.XPath("//button[text()='Login']")).Click();
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-csharp">driver.FindElement(By.XPath("//button[text()='Login']")).Click();
 </code></pre>
 <h3>Cypress Examples</h3>
 <pre><code class="language-bash"># JavaScript
 bestlocator pick https://saucedemo.com Cypress JavaScript
-# Output: cy.get('[data-test="login-button"]').click();
-
-# TypeScript  
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-javascript">cy.get('[data-test="login-button"]').click();
+</code></pre>
+<pre><code class="language-bash"># TypeScript  
 bestlocator pick https://saucedemo.com Cypress TypeScript
-# Output: cy.get('[data-test="login-button"]').click();
+</code></pre>
+<p><strong>Output:</strong></p>
+<pre><code class="language-typescript">cy.get('[data-test="login-button"]').click();
 </code></pre>
 <hr>
 <h2>🤖 AI-Enhanced Selection</h2>
@@ -387,35 +407,44 @@ bestlocator pick-multiple demo --ai
 # Or use full URLs
 bestlocator pick-multiple https://saucedemo.com Playwright TypeScript --ai
 
-# Copy generated selectors to your test file:
+### Test Suite Creation
+
+```bash
+# Generate selectors for login flow using aliases
+bestlocator pick-multiple demo --ai
+
+# Or use full URLs
+bestlocator pick-multiple https://saucedemo.com Playwright TypeScript --ai
 </code></pre>
-<pre><code class="language-javascript">// login.spec.js
-const { test, expect } = require('@playwright/test');
+<p><strong>Copy generated selectors to your test file:</strong></p>
+<pre><code class="language-typescript">// login.spec.ts
+import { test, expect } from '@playwright/test';
 
 test('user can login', async ({ page }) =&gt; {
-  await page.goto('https://app.example.com/login');
+  await page.goto('https://saucedemo.com');
   
   // Generated with Best-Locator:
-  await page.getByLabel('Email').fill('user@example.com');
-  await page.getByLabel('Password').fill('password123');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
   
-  await expect(page.getByText('Welcome back!')).toBeVisible();
+  await expect(page.getByText('Products')).toBeVisible();
 });
 </code></pre>
 <h3>Page Object Integration</h3>
-<pre><code class="language-javascript">// page-objects/LoginPage.js
-class LoginPage {
-  constructor(page) {
-    this.page = page;
-    // Selectors generated with Best-Locator:
-    this.emailInput = page.getByLabel('Email');
-    this.passwordInput = page.getByLabel('Password');  
-    this.loginButton = page.getByRole('button', { name: 'Sign in' });
-  }
+<pre><code class="language-typescript">// page-objects/LoginPage.ts
+import { Page } from '@playwright/test';
+
+export class LoginPage {
+  constructor(private page: Page) {}
   
-  async login(email, password) {
-    await this.emailInput.fill(email);
+  // Selectors generated with Best-Locator:
+  get usernameInput() { return this.page.getByPlaceholder('Username'); }
+  get passwordInput() { return this.page.getByPlaceholder('Password'); }
+  get loginButton() { return this.page.getByRole('button', { name: 'Login' }); }
+  
+  async login(username: string, password: string) {
+    await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
