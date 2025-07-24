@@ -41,8 +41,8 @@ Best-Locator is a command-line interface (CLI) tool designed to revolutionize se
 ## 🆘 Need Help?
 
 - 📖 Check the **FAQ & Troubleshooting** page
-- 🐛 Report issues on [[GitHub Issues](https://github.com/jogonzal79/best-locator/issues)](https://github.com/jogonzal79/best-locator/issues)
-- 💬 Join discussions on [[GitHub Discussions](https://github.com/jogonzal79/best-locator/discussions)](https://github.com/jogonzal79/best-locator/discussions)
+- 🐛 Report issues on [[GitHub Issues](https://github.com/jogonzal79/best-locator/issues)]
+- 💬 Join discussions on [[GitHub Discussions](https://github.com/jogonzal79/best-locator/discussions)]
 
 ---
 
