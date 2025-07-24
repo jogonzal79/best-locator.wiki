@@ -65,7 +65,7 @@ node dist/index.js pick https://example.com
 Best-Locator supports multiple AI providers for enhanced selector generation:
 
 #### OpenAI (Recommended)
-1. Get an API key from [[OpenAI Platform](https://platform.openai.com/api-keys)](https://platform.openai.com/api-keys)
+1. Get an API key from [[OpenAI Platform](https://platform.openai.com/api-keys)]
 2. Create the key with minimal permissions:
    - **Models**: Read
    - **Model capabilities**: Write
