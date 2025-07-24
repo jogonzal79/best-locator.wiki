@@ -1,5 +1,4 @@
-Tienes razón. El problema es que los comandos largos se están uniendo en una sola línea. Déjame arreglar esto poniendo cada comando en su propia línea:
-markdown# Basic Usage
+
 
 Essential commands and practical examples to get started with Best-Locator quickly.
 
