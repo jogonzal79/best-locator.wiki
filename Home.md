@@ -40,9 +40,10 @@ Best-Locator is a command-line interface (CLI) tool designed to revolutionize se
 
 ## 🆘 Need Help?
 
-- 📖 Check the **[[FAQ & Troubleshooting](https://claude.ai/chat/FAQ-Troubleshooting)](FAQ-Troubleshooting)** page
+- 📖 Check the **FAQ & Troubleshooting** page
 - 🐛 Report issues on [[GitHub Issues](https://github.com/jogonzal79/best-locator/issues)](https://github.com/jogonzal79/best-locator/issues)
 - 💬 Join discussions on [[GitHub Discussions](https://github.com/jogonzal79/best-locator/discussions)](https://github.com/jogonzal79/best-locator/discussions)
 
 ---
 
+**Ready to get started?** Head over to the **Installation & Setup** page!
