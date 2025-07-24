@@ -1,5 +1,5 @@
-```markdown
-# Basic Usage
+Tienes razón. El problema es que los comandos largos se están uniendo en una sola línea. Déjame arreglar esto poniendo cada comando en su propia línea:
+markdown# Basic Usage
 
 Essential commands and practical examples to get started with Best-Locator quickly.
 
@@ -7,20 +7,16 @@ Essential commands and practical examples to get started with Best-Locator quick
 
 ### Version and Help
 Check your installation and get help:
-```
 bestlocator --version
 bestlocator -V
 bestlocator --help
 bestlocator -h
 bestlocator help pick
 bestlocator help pick-toggle
-```
 
 ### Hello Command
 Verify your installation is working:
-```
 bestlocator hello
-```
 
 ## Core Commands
 
@@ -29,47 +25,39 @@ bestlocator hello
 Select a single element and generate a selector for it.
 
 #### Simple Usage
-```
-bestlocator pick https://saucedemo.com
-```
+bestlocator pick https://saucedemo.com/
 
 #### With Framework and Language
-```
-bestlocator pick https://saucedemo.com Playwright JavaScript
-bestlocator pick https://saucedemo.com Playwright TypeScript
-bestlocator pick https://saucedemo.com Playwright Python
-bestlocator pick https://saucedemo.com Playwright Java
-bestlocator pick https://saucedemo.com Playwright C#
+bestlocator pick https://saucedemo.com/ Playwright JavaScript
+bestlocator pick https://saucedemo.com/ Playwright TypeScript
+bestlocator pick https://saucedemo.com/ Playwright Python
+bestlocator pick https://saucedemo.com/ Playwright Java
+bestlocator pick https://saucedemo.com/ Playwright C#
 
-bestlocator pick https://saucedemo.com Selenium JavaScript
-bestlocator pick https://saucedemo.com Selenium TypeScript
-bestlocator pick https://saucedemo.com Selenium Python
-bestlocator pick https://saucedemo.com Selenium Java
-bestlocator pick https://saucedemo.com Selenium C#
+bestlocator pick https://saucedemo.com/ Selenium JavaScript
+bestlocator pick https://saucedemo.com/ Selenium TypeScript
+bestlocator pick https://saucedemo.com/ Selenium Python
+bestlocator pick https://saucedemo.com/ Selenium Java
+bestlocator pick https://saucedemo.com/ Selenium C#
 
-bestlocator pick https://saucedemo.com Cypress JavaScript
-bestlocator pick https://saucedemo.com Cypress TypeScript
-```
+bestlocator pick https://saucedemo.com/ Cypress JavaScript
+bestlocator pick https://saucedemo.com/ Cypress TypeScript
 
 #### AI-Enhanced Selection
-```
-bestlocator pick https://saucedemo.com --ai
-bestlocator pick https://saucedemo.com --ai --explain
-bestlocator pick https://faucet.circle.com Playwright Python --ai
-bestlocator pick https://faucet.circle.com Playwright Python --ai --explain
-```
+bestlocator pick https://saucedemo.com/ --ai
+bestlocator pick https://saucedemo.com/ --ai --explain
+bestlocator pick https://faucet.circle.com/ Playwright Python --ai
+bestlocator pick https://faucet.circle.com/ Playwright Python --ai --explain
 
 ### 2. Multiple Element Selection - pick-multiple
 
 Select multiple elements in sequence without restarting the browser.
+bestlocator pick-multiple https://saucedemo.com/
+bestlocator pick-multiple https://saucedemo.com/ --ai
+bestlocator pick-multiple https://saucedemo.com/ --ai --explain
 
-```
-bestlocator pick-multiple https://saucedemo.com
-bestlocator pick-multiple https://saucedemo.com --ai
-bestlocator pick-multiple https://saucedemo.com --ai --explain
-bestlocator pick-multiple https://faucet.circle.com Playwright Python --ai
-bestlocator pick-multiple https://faucet.circle.com Playwright Python --ai --explain
-```
+bestlocator pick-multiple https://faucet.circle.com/ Playwright Python --ai
+bestlocator pick-multiple https://faucet.circle.com/ Playwright Python --ai --explain
 
 Workflow:
 1. Browser opens with the specified URL
@@ -81,30 +69,27 @@ Workflow:
 ### 3. Interactive Toggle Mode - pick-toggle
 
 Navigate through a website organically and select elements as needed.
+bestlocator pick-toggle https://saucedemo.com/
+bestlocator pick-toggle https://saucedemo.com/ --ai
+bestlocator pick-toggle https://saucedemo.com/ --ai --explain
 
-```
-bestlocator pick-toggle https://saucedemo.com
-bestlocator pick-toggle https://saucedemo.com --ai
-bestlocator pick-toggle https://saucedemo.com --ai --explain
+bestlocator pick-toggle https://saucedemo.com/ Playwright JavaScript
+bestlocator pick-toggle https://saucedemo.com/ Playwright TypeScript
+bestlocator pick-toggle https://saucedemo.com/ Playwright Python
+bestlocator pick-toggle https://saucedemo.com/ Playwright Java
+bestlocator pick-toggle https://saucedemo.com/ Playwright C#
 
-bestlocator pick-toggle https://saucedemo.com Playwright JavaScript
-bestlocator pick-toggle https://saucedemo.com Playwright TypeScript
-bestlocator pick-toggle https://saucedemo.com Playwright Python
-bestlocator pick-toggle https://saucedemo.com Playwright Java
-bestlocator pick-toggle https://saucedemo.com Playwright C#
+bestlocator pick-toggle https://saucedemo.com/ Selenium JavaScript
+bestlocator pick-toggle https://saucedemo.com/ Selenium TypeScript
+bestlocator pick-toggle https://saucedemo.com/ Selenium Python
+bestlocator pick-toggle https://saucedemo.com/ Selenium Java
+bestlocator pick-toggle https://saucedemo.com/ Selenium C#
 
-bestlocator pick-toggle https://saucedemo.com Selenium JavaScript
-bestlocator pick-toggle https://saucedemo.com Selenium TypeScript
-bestlocator pick-toggle https://saucedemo.com Selenium Python
-bestlocator pick-toggle https://saucedemo.com Selenium Java
-bestlocator pick-toggle https://saucedemo.com Selenium C#
+bestlocator pick-toggle https://saucedemo.com/ Cypress JavaScript
+bestlocator pick-toggle https://saucedemo.com/ Cypress TypeScript
 
-bestlocator pick-toggle https://saucedemo.com Cypress JavaScript
-bestlocator pick-toggle https://saucedemo.com Cypress TypeScript
-
-bestlocator pick-toggle https://faucet.circle.com Playwright Python --ai
-bestlocator pick-toggle https://faucet.circle.com Playwright Python --ai --explain
-```
+bestlocator pick-toggle https://faucet.circle.com/ Playwright Python --ai
+bestlocator pick-toggle https://faucet.circle.com/ Playwright Python --ai --explain
 
 Features:
 - Natural Navigation: Click links, fill forms, interact normally
@@ -121,43 +106,31 @@ Usage Tips:
 ### 4. Selector Validation - validate
 
 Test if a selector works correctly on a specific page.
-
-```
-bestlocator validate https://saucedemo.com "button[data-test='login-button']"
-bestlocator validate https://playwright.dev "button[aria-label='Get started']"
-```
+bestlocator validate https://saucedemo.com/ "button[data-test='login-button']"
+bestlocator validate https://playwright.dev/ "button[aria-label='Get started']"
 
 ## Configuration Commands
 
 ### Configuration Management - config
 
 Display current Best-Locator configuration.
-
-```
 bestlocator config
-```
 
 ### Initialize Configuration - init
 
 Create a sample configuration file in your project.
-
-```
 bestlocator init
-```
 
 Creates: best-locator.config.json file with default settings that you can customize.
 
 ### URL Aliases - go
 
 Use configured URL aliases for quick access to frequently tested sites.
-
-```
 bestlocator init
 bestlocator go demo
 bestlocator go demo Playwright Python
 bestlocator go demo --ai
 bestlocator go circle Selenium Java --ai --explain
-```
 
 Benefits:
 - Quick access to frequently tested URLs
@@ -169,10 +142,7 @@ Benefits:
 ### AI Functionality Test - ai-test
 
 Test that AI providers are working correctly.
-
-```
 bestlocator ai-test
-```
 
 What it tests:
 - OpenAI API connection and authentication
@@ -183,68 +153,52 @@ What it tests:
 ## Framework and Language Examples
 
 ### Playwright Commands
-```
-bestlocator pick https://saucedemo.com Playwright JavaScript
-bestlocator pick https://saucedemo.com Playwright TypeScript
-bestlocator pick https://saucedemo.com Playwright Python
-bestlocator pick https://saucedemo.com Playwright Java
-bestlocator pick https://saucedemo.com Playwright C#
-```
+bestlocator pick https://saucedemo.com/ Playwright JavaScript
+bestlocator pick https://saucedemo.com/ Playwright TypeScript
+bestlocator pick https://saucedemo.com/ Playwright Python
+bestlocator pick https://saucedemo.com/ Playwright Java
+bestlocator pick https://saucedemo.com/ Playwright C#
 
 ### Selenium Commands
-```
-bestlocator pick https://saucedemo.com Selenium JavaScript
-bestlocator pick https://saucedemo.com Selenium TypeScript
-bestlocator pick https://saucedemo.com Selenium Python
-bestlocator pick https://saucedemo.com Selenium Java
-bestlocator pick https://saucedemo.com Selenium C#
-```
+bestlocator pick https://saucedemo.com/ Selenium JavaScript
+bestlocator pick https://saucedemo.com/ Selenium TypeScript
+bestlocator pick https://saucedemo.com/ Selenium Python
+bestlocator pick https://saucedemo.com/ Selenium Java
+bestlocator pick https://saucedemo.com/ Selenium C#
 
 ### Cypress Commands
-```
-bestlocator pick https://saucedemo.com Cypress JavaScript
-bestlocator pick https://saucedemo.com Cypress TypeScript
-```
+bestlocator pick https://saucedemo.com/ Cypress JavaScript
+bestlocator pick https://saucedemo.com/ Cypress TypeScript
 
 ## AI-Enhanced Selection
 
 ### Basic AI Commands
-```
-bestlocator pick https://saucedemo.com --ai
-bestlocator pick https://saucedemo.com --ai --explain
-bestlocator pick-multiple https://faucet.circle.com --ai
-bestlocator pick-toggle https://faucet.circle.com --ai --explain
-```
+bestlocator pick https://saucedemo.com/ --ai
+bestlocator pick https://saucedemo.com/ --ai --explain
+bestlocator pick-multiple https://faucet.circle.com/ --ai
+bestlocator pick-toggle https://faucet.circle.com/ --ai --explain
 
 ### AI with Framework and Language
-```
-bestlocator pick https://faucet.circle.com Playwright Python --ai
-bestlocator pick https://faucet.circle.com Selenium Java --ai --explain
-bestlocator pick-toggle https://faucet.circle.com Cypress TypeScript --ai
-```
+bestlocator pick https://faucet.circle.com/ Playwright Python --ai
+bestlocator pick https://faucet.circle.com/ Selenium Java --ai --explain
+bestlocator pick-toggle https://faucet.circle.com/ Cypress TypeScript --ai
 
 ## Practical Examples
 
 ### E-commerce Testing
-```
-bestlocator pick-multiple https://saucedemo.com --ai --explain
-bestlocator pick https://saucedemo.com Playwright Python --ai
-bestlocator pick https://saucedemo.com Selenium Java --ai  
-bestlocator pick https://saucedemo.com Cypress JavaScript --ai
-```
+bestlocator pick-multiple https://saucedemo.com/ --ai --explain
+bestlocator pick https://saucedemo.com/ Playwright Python --ai
+bestlocator pick https://saucedemo.com/ Selenium Java --ai
+bestlocator pick https://saucedemo.com/ Cypress JavaScript --ai
 
 ### DeFi Application Testing
-```
-bestlocator pick-toggle https://faucet.circle.com --ai
-bestlocator pick https://faucet.circle.com Playwright Python --ai --explain
-bestlocator pick-multiple https://faucet.circle.com Selenium JavaScript --ai --explain
-```
+bestlocator pick-toggle https://faucet.circle.com/ --ai
+bestlocator pick https://faucet.circle.com/ Playwright Python --ai --explain
+bestlocator pick-multiple https://faucet.circle.com/ Selenium JavaScript --ai --explain
 
 ### Interactive Exploration
-```
-bestlocator pick-toggle https://saucedemo.com
-bestlocator pick-toggle https://faucet.circle.com --ai --explain
-```
+bestlocator pick-toggle https://saucedemo.com/
+bestlocator pick-toggle https://faucet.circle.com/ --ai --explain
 
 ## Pro Tips
 
@@ -262,11 +216,9 @@ bestlocator pick-toggle https://faucet.circle.com --ai --explain
 ### 2. Site Selection Best Practices
 
 Good Test Sites:
-```
-bestlocator pick https://playwright.dev
-bestlocator pick https://saucedemo.com
-bestlocator pick https://faucet.circle.com
-```
+bestlocator pick https://playwright.dev/
+bestlocator pick https://saucedemo.com/
+bestlocator pick https://faucet.circle.com/
 
 ### 3. Framework and Language Selection Guide
 
@@ -291,30 +243,22 @@ When to Use --explain:
 - Training team members
 
 Examples:
-```
-bestlocator pick https://saucedemo.com
+bestlocator pick https://saucedemo.com/
 
-bestlocator pick https://saucedemo.com --ai
+bestlocator pick https://saucedemo.com/ --ai
 
-bestlocator pick https://saucedemo.com --ai --explain
-```
+bestlocator pick https://saucedemo.com/ --ai --explain
 
 ## Workflow Integration
 
 ### Project Setup with Configuration
-
-```
 bestlocator init
 bestlocator go staging --ai
 bestlocator go prod Selenium Python --ai --explain
-```
 
 ### Test Suite Creation
-
-```
 bestlocator pick-multiple demo --ai
-bestlocator pick-multiple https://saucedemo.com Playwright TypeScript --ai
-```
+bestlocator pick-multiple https://saucedemo.com/ Playwright TypeScript --ai
 
 ## Learning Path
 
@@ -345,4 +289,3 @@ bestlocator pick-multiple https://saucedemo.com Playwright TypeScript --ai
 ---
 
 Ready to dive deeper? Check out the FAQ & Troubleshooting page for solutions to common issues, or explore the Development Guide if you want to contribute to Best-Locator!
-```
