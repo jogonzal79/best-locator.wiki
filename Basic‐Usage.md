@@ -31,7 +31,7 @@ bestlocator help pick-toggle
 </code></pre>
 <h4>With Framework and Language Specification</h4>
 
-# Playwright with different languages 
+# Bestlocator with different frameworks & languages 
 <pre><code class="language-bash"># Playwright with different languages
 bestlocator pick https://saucedemo.com Playwright JavaScript
 bestlocator pick https://saucedemo.com Playwright TypeScript
