@@ -1,473 +1,819 @@
 # Architecture & Design
 
-Deep dive into Best-Locator's technical architecture, design patterns, and implementation decisions.
+Deep dive into Best-Locator's technical architecture, design patterns, and implementation decisions for framework-aware, cross-platform selector generation.
 
 ## 🏗️ System Overview
 
-Best-Locator follows a layered architecture with clear separation of concerns:
+Best-Locator follows a layered architecture with clear separation of concerns and framework-aware intelligence:
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                     CLI Interface Layer                     │
-├─────────────────────────────────────────────────────────────┤
-│                   Command Handlers Layer                    │
-├─────────────────────────────────────────────────────────────┤
-│                   Core Business Logic                       │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐ │
-│  │ Selector        │  │ AI Engine       │  │ Framework       │ │
-│  │ Generator       │  │                 │  │ Formatter       │ │
-│  └─────────────────┘  └─────────────────┘  └─────────────────┘ │
-├─────────────────────────────────────────────────────────────┤
-│                  Infrastructure Layer                       │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐ │
-│  │ Browser         │  │ Logger          │  │ Config          │ │
-│  │ Manager         │  │                 │  │ Manager         │ │
-│  └─────────────────┘  └─────────────────┘  └─────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                      CLI Interface Layer                     │
+│    (Entry Point, Argument Parsing, Help & Version Flags)     │
+├──────────────────────────────────────────────────────────────┤
+│                    Command Handlers Layer                    │
+│      (pick, pick-toggle, pick-mobile, validate, etc.)        │
+├──────────────────────────────────────────────────────────────┤
+│                     Core Business Logic                      │
+│  ┌────────────────────┐  ┌────────────────────┐  ┌───────────┐│
+│  │ Selector Generator │  │     AI Engine      │  │ Formatter ││
+│  └────────────────────┘  └────────────────────┘  └───────────┘│
+│  ┌────────────────────┐                                      │
+│  │ Stack Strategy Map │  ← react | vue | aspnet | etc.       │
+│  └────────────────────┘                                      │
+├──────────────────────────────────────────────────────────────┤
+│                   Infrastructure Layer                       │
+│  ┌────────────────────┐ ┌──────────────────┐ ┌──────────────┐│
+│  │ Browser Manager    │ │ Logger           │ │ Config Loader││
+│  └────────────────────┘ └──────────────────┘ └──────────────┘│
+│  ┌────────────────────┐                                      │
+│  │ Mobile Inspector   │  ← Appium Client Wrapper             │
+│  └────────────────────┘                                      │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ## 🧠 Core Architecture Patterns
 
-### 1. Strategy Pattern
-The system uses strategy pattern for selector generation:
+### 1. Strategy Pattern (Framework-Aware)
+The system uses strategy pattern for framework-specific selector generation:
 
 ```typescript
-interface SelectorStrategy {
-  generate(element: ElementInfo): Promise<SelectorResult>;
+interface ISelectorGeneratorStrategy {
+  generateSelector(element: ElementInfo): Promise<SelectorResult>;
+  getPriorityAttributes(): string[];
+  getAvoidPatterns(): RegExp[];
+  validateSelector(selector: string): boolean;
 }
 
-class RulesBasedStrategy implements SelectorStrategy {
-  async generate(element: ElementInfo): Promise<SelectorResult> {
-    // Deterministic rule-based generation
+class ReactStrategy implements ISelectorGeneratorStrategy {
+  getPriorityAttributes(): string[] {
+    return ['data-testid', 'role', 'aria-label', 'data-cy'];
+  }
+  
+  getAvoidPatterns(): RegExp[] {
+    return [/^css-/, /^emotion-/, /^sc-/]; // CSS-in-JS patterns
+  }
+  
+  async generateSelector(element: ElementInfo): Promise<SelectorResult> {
+    // React-specific selector generation logic
+    // Prioritizes testing best practices for React
   }
 }
 
-class AIBasedStrategy implements SelectorStrategy {
-  async generate(element: ElementInfo): Promise<SelectorResult> {
-    // AI-powered semantic generation
+class VueStrategy implements ISelectorGeneratorStrategy {
+  getPriorityAttributes(): string[] {
+    return ['data-testid', 'data-cy', 'v-test', 'ref'];
+  }
+  
+  getAvoidPatterns(): RegExp[] {
+    return [/^v-[a-f0-9]+/, /^data-v-/]; // Vue scoped styles
+  }
+  
+  async generateSelector(element: ElementInfo): Promise<SelectorResult> {
+    // Vue-specific selector generation logic
   }
 }
 ```
 
-### 2. Provider Pattern
-AI providers are implemented using the provider pattern:
+### 2. Provider Pattern (Cross-Platform)
+AI providers and platform managers implemented using provider pattern:
 
 ```typescript
 interface AIProvider {
-  generateStrategy(prompt: string): Promise<AIResponse>;
+  generateStrategy(prompt: string, context: FrameworkContext): Promise<AIResponse>;
+}
+
+interface PlatformProvider {
+  captureElement(coordinates: Coordinates): Promise<ElementInfo>;
+  validateSelector(selector: string): Promise<boolean>;
 }
 
 class OpenAIProvider implements AIProvider { /* ... */ }
 class OllamaProvider implements AIProvider { /* ... */ }
+class AppiumProvider implements PlatformProvider { /* ... */ }
+class PlaywrightProvider implements PlatformProvider { /* ... */ }
 ```
 
-### 3. Command Pattern
-CLI commands follow the command pattern:
+### 3. Command Pattern (Cross-Platform Commands)
+CLI commands follow the command pattern with platform awareness:
 
 ```typescript
 interface Command {
   execute(args: CommandArgs): Promise<void>;
 }
 
-class PickCommand implements Command { /* ... */ }
-class ValidateCommand implements Command { /* ... */ }
-```
+class PickCommand implements Command {
+  async execute(args: CommandArgs): Promise<void> {
+    // Web-based element selection with framework awareness
+  }
+}
 
-## 🔄 Selector Generation Flow
+class PickMobileCommand implements Command {
+  async execute(args: CommandArgs): Promise<void> {
+    // Mobile-based element selection via Appium
+  }
+}
 
-### Complete Processing Pipeline
-
-```mermaid
-graph TD
-    A[CLI Command] --> B[Command Handler]
-    B --> C[Browser Manager]
-    C --> D[Injected Script]
-    D --> E[Element Selection]
-    E --> F[Element Info Extraction]
-    F --> G[ARIA Calculator]
-    G --> H[Strategy Decision]
-    H --> I{Use AI?}
-    I -->|Yes| J[AI Engine]
-    I -->|No| K[Rules Engine]
-    J --> L[AI Orchestrator]
-    L --> M[LLM Provider]
-    M --> N[Response Validation]
-    N --> O[Strategy Output]
-    K --> O
-    O --> P[Framework Formatter]
-    P --> Q[Final Selector]
-    Q --> R[CLI Output]
-```
-
-### Key Decision Points
-
-#### 1. Strategy Selection Logic
-```typescript
-class SelectorGenerator {
-  private chooseStrategy(element: ElementInfo): SelectorStrategy {
-    // Priority hierarchy:
-    // 1. Has stable test attributes? → Rules
-    // 2. Has clear semantic role? → Rules  
-    // 3. Complex element structure? → AI
-    // 4. Fallback → Rules with AI enhancement
+class MobileInspectorCommand implements Command {
+  async execute(args: CommandArgs): Promise<void> {
+    // Visual mobile inspector interface
   }
 }
 ```
 
-#### 2. Context Enrichment Process
+### 4. Factory Pattern (Strategy Selection)
+Framework strategies are created using factory pattern:
+
+```typescript
+class StrategyFactory {
+  createStrategy(stack: string): ISelectorGeneratorStrategy {
+    switch (stack) {
+      case 'react':
+        return new ReactStrategy();
+      case 'vue':
+        return new VueStrategy();
+      case 'angular':
+        return new AngularStrategy();
+      case 'aspnet':
+        return new AspNetStrategy();
+      case 'svelte':
+        return new SvelteStrategy();
+      case 'lit':
+        return new LitStrategy();
+      case 'vanilla':
+        return new VanillaStrategy();
+      case 'custom':
+        return new CustomStrategy();
+      default:
+        return new DefaultStrategy();
+    }
+  }
+}
+```
+
+## 🔄 Framework-Aware Selector Generation Flow
+
+### Complete Processing Pipeline
+
+```
+graph TD
+    A[CLI Command] --> B[Command Handler]
+    B --> C{Is Web or Mobile?}
+    C -->|Web| D[Browser Manager]
+    C -->|Mobile| D2[Appium Inspector]
+    D --> E[Injected Script]
+    D2 --> E2[Appium DOM Snapshot]
+    E --> F[Element Selection]
+    E2 --> F
+    F --> G[Element Info Extraction]
+    G --> H[ARIA Calculator]
+    H --> I[Stack Strategy Resolver]
+    I --> J[Selected Strategy (e.g. ReactStrategy)]
+    J --> K{Use AI?}
+    K -->|Yes| L[AI Engine]
+    L --> M[AI Orchestrator]
+    M --> N[LLM Provider]
+    N --> O[Response Validation]
+    K -->|No| P[Rules Engine]
+    
+    O --> Q[Selector Result]
+    P --> Q
+    Q --> R[Framework Formatter]
+    R --> S[Final Selector]
+    S --> T[CLI Output]
+```
+
+### Key Decision Points
+
+#### 1. Platform Detection Logic
+```typescript
+class PlatformDetector {
+  detectPlatform(command: string, args: CommandArgs): Platform {
+    if (command.includes('mobile')) {
+      return Platform.Mobile;
+    }
+    return Platform.Web;
+  }
+}
+```
+
+#### 2. Framework Strategy Selection Logic
+```typescript
+class StackStrategyResolver {
+  resolveStrategy(element: ElementInfo, userStack?: string): ISelectorGeneratorStrategy {
+    // Priority hierarchy:
+    // 1. User-specified stack (--stack react)
+    // 2. Configuration file defaultStack
+    // 3. Automatic framework detection
+    // 4. Fallback to vanilla strategy
+    
+    const detectedStack = userStack || this.config.defaultStack || this.detectFramework(element);
+    return this.strategyFactory.createStrategy(detectedStack);
+  }
+  
+  private detectFramework(element: ElementInfo): string {
+    // Auto-detection logic based on DOM patterns
+    if (this.hasReactPatterns(element)) return 'react';
+    if (this.hasVuePatterns(element)) return 'vue';
+    if (this.hasAngularPatterns(element)) return 'angular';
+    return 'vanilla';
+  }
+}
+```
+
+#### 3. Cross-Platform Context Enrichment
 ```typescript
 class AriaCalculator {
-  enrichContext(element: Element): EnrichedContext {
-    return {
+  enrichContext(element: Element, platform: Platform): EnrichedContext {
+    const baseContext = {
       accessibleRole: this.calculateRole(element),
       accessibleName: this.calculateName(element),
-      semanticContext: this.analyzeSemanticStructure(element),
-      domPath: this.calculateStablePath(element)
+      semanticContext: this.analyzeSemanticStructure(element)
     };
+    
+    if (platform === Platform.Mobile) {
+      return {
+        ...baseContext,
+        mobileContext: this.analyzeMobileContext(element)
+      };
+    }
+    
+    return baseContext;
   }
 }
 ```
 
 ## 🤖 AI Engine Architecture
 
-### Hybrid AI Approach
+### Framework-Aware Hybrid AI Approach
 
-The AI engine combines multiple techniques for optimal results:
+The AI engine now includes framework context for optimal results:
 
-#### 1. Context Enrichment First
-Instead of sending raw DOM data to the AI, we pre-process elements:
-
+#### 1. Framework-Enhanced Context
 ```typescript
-// ❌ Poor approach: Raw DOM to AI
-const rawHtml = element.outerHTML;
-const prompt = `Generate selector for: ${rawHtml}`;
+interface FrameworkContext {
+  stack: string;
+  priorityAttributes: string[];
+  avoidPatterns: RegExp[];
+  bestPractices: string[];
+  platform: Platform;
+}
 
-// ✅ Best-Locator approach: Enriched context
-const enrichedContext = {
-  role: "button",
-  accessibleName: "Login",
-  semanticPurpose: "authentication",
-  domContext: "navigation section"
+// Enhanced context sent to AI
+const contextWithFramework = {
+  element: enrichedElementInfo,
+  framework: {
+    stack: 'react',
+    priorityAttributes: ['data-testid', 'role', 'aria-label'],
+    avoidPatterns: [/^css-/, /^emotion-/],
+    bestPractices: [
+      'Prefer data-testid over CSS classes',
+      'Use semantic roles when available',
+      'Avoid styled-components generated classes'
+    ]
+  },
+  platform: 'web'
 };
 ```
 
-#### 2. Strategy-First Generation
-AI returns structured strategies, not final code:
-
+#### 2. Framework-Aware Strategy Generation
 ```typescript
-// AI Response Format
+// AI Response Format with Framework Context
 interface AIStrategy {
-  strategy: "role" | "text" | "attribute" | "hybrid";
+  strategy: "role" | "testid" | "text" | "attribute" | "hybrid";
   value: string;
   confidence: number;
+  frameworkSpecific: boolean;
+  explanation?: string;
   fallback?: AIStrategy;
 }
 
-// Example AI Response
+// Example AI Response for React
 {
-  "strategy": "role",
-  "value": "button|Login",
+  "strategy": "testid",
+  "value": "submit-button",
   "confidence": 0.95,
+  "frameworkSpecific": true,
+  "explanation": "React component uses data-testid pattern for testing",
   "fallback": {
-    "strategy": "text",
-    "value": "Login",
+    "strategy": "role",
+    "value": "button|Submit",
     "confidence": 0.8
   }
 }
 ```
 
-#### 3. Orchestrated Retry Logic
+#### 3. Cross-Platform AI Orchestration
 ```typescript
 class AIOrchestrator {
-  async generateWithRetries(context: ElementContext): Promise<AIStrategy> {
+  async generateWithFrameworkContext(
+    context: ElementContext, 
+    framework: FrameworkContext,
+    platform: Platform
+  ): Promise<AIStrategy> {
+    
+    const prompt = this.buildFrameworkAwarePrompt(context, framework, platform);
+    
     let attempts = 0;
     const maxAttempts = 3;
     
     while (attempts < maxAttempts) {
       try {
-        const response = await this.provider.generate(context);
-        const validated = this.validateResponse(response);
+        const response = await this.provider.generate(prompt);
+        const validated = this.validateWithFramework(response, framework);
         return validated;
       } catch (error) {
         attempts++;
-        context = this.enhanceContextForRetry(context, error);
+        framework = this.enhanceFrameworkContext(framework, error);
       }
     }
     
-    throw new Error('AI generation failed after retries');
+    throw new FrameworkAwareError('AI generation failed', framework.stack);
   }
 }
 ```
 
-### AI Provider Abstraction
+### Cross-Platform AI Providers
 
-#### Provider Interface
-```typescript
-interface AIProvider {
-  name: string;
-  generateStrategy(prompt: string, context: ElementContext): Promise<AIResponse>;
-  validateConnection(): Promise<boolean>;
-}
-```
-
-#### OpenAI Implementation
+#### Enhanced OpenAI Implementation
 ```typescript
 class OpenAIProvider implements AIProvider {
-  private async callOpenAI(prompt: string): Promise<AIResponse> {
+  async generateStrategy(prompt: string, context: FrameworkContext): Promise<AIResponse> {
+    const systemPrompt = this.buildSystemPrompt(context);
+    
     const response = await this.client.chat.completions.create({
       model: "gpt-4o",
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         { role: "user", content: prompt }
       ],
-      temperature: 0.1, // Low temperature for consistent results
+      temperature: 0.1,
       response_format: { type: "json_object" }
     });
     
-    return this.parseResponse(response);
+    return this.parseFrameworkAwareResponse(response, context);
+  }
+  
+  private buildSystemPrompt(context: FrameworkContext): string {
+    return `You are an expert in ${context.stack} testing best practices.
+    
+    Framework-specific guidelines:
+    ${context.bestPractices.join('\n')}
+    
+    Prioritize these attributes: ${context.priorityAttributes.join(', ')}
+    Avoid these patterns: ${context.avoidPatterns.map(p => p.source).join(', ')}
+    
+    Platform: ${context.platform}`;
   }
 }
 ```
 
-#### Ollama Implementation
+## 📱 Mobile Inspector Architecture
+
+### Visual Mobile Testing System
+
 ```typescript
-class OllamaProvider implements AIProvider {
-  private async callOllama(prompt: string): Promise<AIResponse> {
-    const response = await fetch('http://localhost:11434/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'llama3.1',
-        prompt: prompt,
-        format: 'json',
-        stream: false
-      })
-    });
+class MobileInspector {
+  private appiumClient: AppiumClient;
+  private webServer: WebServer;
+  private screenshotManager: ScreenshotManager;
+  
+  async startInspector(appPath: string, platform: string): Promise<void> {
+    // 1. Initialize Appium session
+    this.appiumClient = await this.createAppiumSession(appPath, platform);
     
-    return this.parseResponse(response);
+    // 2. Start web UI server
+    this.webServer = await this.startWebServer(8100);
+    
+    // 3. Begin screenshot streaming
+    this.screenshotManager = new ScreenshotManager(this.appiumClient);
+    
+    // 4. Handle user interactions
+    this.setupInteractionHandlers();
+  }
+  
+  private async handleElementClick(coordinates: Coordinates): Promise<SelectorResult> {
+    // 1. Get element at coordinates via Appium
+    const element = await this.appiumClient.getElementAtCoordinates(coordinates);
+    
+    // 2. Extract mobile-specific element info
+    const elementInfo = await this.extractMobileElementInfo(element);
+    
+    // 3. Generate mobile-optimized selector
+    const selector = await this.generateMobileSelector(elementInfo);
+    
+    return selector;
+  }
+}
+```
+
+### Mobile-Specific Strategy Patterns
+
+```typescript
+class MobileStrategy {
+  generateSelector(element: MobileElementInfo, platform: 'android' | 'ios'): Promise<string> {
+    if (platform === 'android') {
+      return this.generateAndroidSelector(element);
+    } else {
+      return this.generateIOSSelector(element);
+    }
+  }
+  
+  private generateAndroidSelector(element: MobileElementInfo): string {
+    // Android-specific selectors (accessibility-id, resource-id, etc.)
+    if (element.resourceId) {
+      return `driver.findElement(By.id("${element.resourceId}"))`;
+    }
+    if (element.contentDesc) {
+      return `driver.findElement(By.accessibilityId("${element.contentDesc}"))`;
+    }
+    // Fallback patterns...
+  }
+  
+  private generateIOSSelector(element: MobileElementInfo): string {
+    // iOS-specific selectors (accessibility-id, class chain, etc.)
+    if (element.accessibilityId) {
+      return `driver.findElement(By.accessibilityId("${element.accessibilityId}"))`;
+    }
+    if (element.name) {
+      return `driver.findElement(By.name("${element.name}"))`;
+    }
+    // Fallback patterns...
   }
 }
 ```
 
 ## 🎯 Framework Formatting Architecture
 
-### Deterministic Output Generation
+### Framework-Aware Output Generation
 
-The `FrameworkFormatter` is 100% deterministic and separate from AI uncertainty:
+The `FrameworkFormatter` now includes framework-specific optimizations:
 
 ```typescript
 class FrameworkFormatter {
-  format(strategy: AIStrategy, framework: Framework): string {
-    switch (framework) {
-      case 'playwright':
-        return this.formatPlaywright(strategy);
-      case 'selenium':
-        return this.formatSelenium(strategy);
-      case 'cypress':
-        return this.formatCypress(strategy);
+  format(
+    strategy: AIStrategy, 
+    framework: Framework, 
+    language: Language,
+    stack?: string
+  ): FormattedResult {
+    
+    const baseCode = this.generateBaseCode(strategy, framework);
+    const optimizedCode = this.applyFrameworkOptimizations(baseCode, stack);
+    const languageCode = this.convertToLanguage(optimizedCode, language);
+    
+    return {
+      code: languageCode,
+      imports: this.generateImports(framework, language),
+      explanation: this.generateExplanation(strategy, stack)
+    };
+  }
+  
+  private applyFrameworkOptimizations(code: string, stack?: string): string {
+    switch (stack) {
+      case 'react':
+        return this.optimizeForReact(code);
+      case 'vue':
+        return this.optimizeForVue(code);
+      case 'angular':
+        return this.optimizeForAngular(code);
+      default:
+        return code;
     }
   }
   
-  private formatPlaywright(strategy: AIStrategy): string {
-    switch (strategy.strategy) {
-      case 'role':
-        const [role, name] = strategy.value.split('|');
-        return `page.getByRole('${role}', { name: '${name}' })`;
-      case 'text':
-        return `page.getByText('${strategy.value}')`;
-      case 'attribute':
-        return `page.locator('[${strategy.value}]')`;
-    }
+  private optimizeForReact(code: string): string {
+    // React-specific optimizations
+    // - Prefer getByTestId for data-testid
+    // - Add React Testing Library patterns
+    // - Include best practice comments
+    return code.replace(/locator\('\[data-testid="([^"]+)"\]'\)/, 
+                       'getByTestId("$1")');
   }
 }
 ```
 
-### Framework-Specific Optimizations
+### Cross-Platform Framework Support
 
-#### Playwright Optimizations
-- Prioritizes built-in locators (`getByRole`, `getByText`)
-- Uses modern selector strategies
-- Leverages accessibility features
+```typescript
+interface PlatformFrameworkMatrix {
+  [platform: string]: {
+    [framework: string]: {
+      [language: string]: TemplateGenerator;
+    };
+  };
+}
 
-#### Selenium Optimizations  
-- Uses WebDriver-compatible syntax
-- Emphasizes XPath when beneficial
-- Includes explicit wait suggestions
+// Web Platform Support
+const webSupport = {
+  playwright: {
+    typescript: new PlaywrightTSGenerator(),
+    javascript: new PlaywrightJSGenerator(),
+    python: new PlaywrightPyGenerator(),
+    java: new PlaywrightJavaGenerator(),
+    csharp: new PlaywrightCSharpGenerator()
+  },
+  selenium: {
+    typescript: new SeleniumTSGenerator(),
+    // ... other languages
+  }
+};
 
-#### Cypress Optimizations
-- Uses Cypress-specific commands
-- Includes data-cy attribute preferences
-- Optimizes for Cypress retry logic
+// Mobile Platform Support  
+const mobileSupport = {
+  appium: {
+    typescript: new AppiumTSGenerator(),
+    javascript: new AppiumJSGenerator(),
+    python: new AppiumPyGenerator(),
+    java: new AppiumJavaGenerator(),
+    csharp: new AppiumCSharpGenerator()
+  }
+};
+```
 
 ## 🏛️ Data Flow Architecture
 
-### Element Information Pipeline
+### Framework-Aware Element Information Pipeline
 
 ```typescript
-// 1. Browser-side extraction
+// 1. Platform-specific extraction
 interface RawElementInfo {
   tagName: string;
   attributes: Record<string, string>;
   textContent: string;
-  boundingRect: DOMRect;
+  platform: 'web' | 'mobile';
+  boundingRect?: DOMRect;
+  mobileAttributes?: MobileAttributes;
 }
 
-// 2. Server-side enrichment
-interface EnrichedElementInfo extends RawElementInfo {
+// 2. Framework-enhanced enrichment
+interface FrameworkEnrichedElementInfo extends RawElementInfo {
+  framework: string;
+  frameworkPatterns: string[];
+  priorityAttributes: string[];
+  avoidPatterns: RegExp[];
   accessibleRole: string;
   accessibleName: string;
-  semanticContext: SemanticContext;
   stabilityScore: number;
 }
 
-// 3. Strategy generation
-interface SelectorStrategy {
+// 3. Strategy generation with framework context
+interface FrameworkAwareSelectorStrategy {
   type: StrategyType;
   selector: string;
   confidence: number;
-  metadata: StrategyMetadata;
+  framework: string;
+  frameworkSpecific: boolean;
+  explanation: string;
+  metadata: FrameworkMetadata;
 }
 
-// 4. Framework output
-interface FormattedSelector {
+// 4. Platform and framework optimized output
+interface CrossPlatformFormattedSelector {
+  platform: Platform;
   framework: Framework;
-  code: string;
   language: Language;
+  code: string;
   imports?: string[];
+  bestPractices?: string[];
+  frameworkNotes?: string;
 }
 ```
 
 ### State Management
 
-#### Browser State
+#### Cross-Platform Session State
 ```typescript
-class BrowserManager {
-  private browsers: Map<string, Browser> = new Map();
-  private contexts: Map<string, BrowserContext> = new Map();
-  
-  async getOrCreateContext(sessionId: string): Promise<BrowserContext> {
-    // Manages browser lifecycle and context isolation
-  }
-}
-```
-
-#### Session State
-```typescript
-interface SessionState {
+interface UnifiedSessionState {
   sessionId: string;
+  platform: Platform;
+  framework?: string;
   selectedElements: ElementInfo[];
   currentStrategy: SelectorStrategy;
   userPreferences: UserPreferences;
+  mobileSession?: AppiumSession;
+  webSession?: BrowserSession;
+}
+
+class SessionManager {
+  private sessions: Map<string, UnifiedSessionState> = new Map();
+  
+  async createSession(platform: Platform, config: SessionConfig): Promise<string> {
+    const sessionId = this.generateSessionId();
+    const session: UnifiedSessionState = {
+      sessionId,
+      platform,
+      framework: config.stack,
+      selectedElements: [],
+      currentStrategy: this.getDefaultStrategy(platform),
+      userPreferences: config.preferences
+    };
+    
+    if (platform === Platform.Mobile) {
+      session.mobileSession = await this.createMobileSession(config);
+    } else {
+      session.webSession = await this.createWebSession(config);
+    }
+    
+    this.sessions.set(sessionId, session);
+    return sessionId;
+  }
 }
 ```
 
 ## 🔧 Configuration Architecture
 
-### Hierarchical Configuration
-
-Configuration follows a hierarchy:
-1. Command-line arguments (highest priority)
-2. Environment variables
-3. Configuration file
-4. Default values (lowest priority)
+### Framework-Aware Hierarchical Configuration
 
 ```typescript
-class ConfigManager {
-  resolve(): Configuration {
-    return {
-      ...this.defaults,
-      ...this.loadFromFile(),
-      ...this.loadFromEnvironment(),
-      ...this.loadFromArgs()
+interface FrameworkAwareConfiguration {
+  // Core settings
+  defaultFramework: Framework;
+  defaultLanguage: Language;
+  defaultStack: string;
+  
+  // Framework-specific configurations
+  stackConfig: {
+    [stack: string]: {
+      priorityAttributes: string[];
+      avoidPatterns: RegExp[];
+      customRules?: CustomRule[];
     };
+  };
+  
+  // Platform-specific settings
+  web: {
+    browser: string;
+    headless: boolean;
+  };
+  
+  mobile: {
+    appium: AppiumConfig;
+    platforms: {
+      android: AndroidConfig;
+      ios: IOSConfig;
+    };
+  };
+  
+  // AI configuration with framework context
+  ai: {
+    enabled: boolean;
+    provider: string;
+    includeFrameworkContext: boolean;
+    providers: {
+      openai: OpenAIConfig;
+      ollama: OllamaConfig;
+    };
+  };
+}
+
+class ConfigManager {
+  resolve(): FrameworkAwareConfiguration {
+    const base = this.loadBaseConfig();
+    const frameeworkOverrides = this.loadFrameworkConfig(base.defaultStack);
+    const platformOverrides = this.loadPlatformConfig();
+    
+    return this.mergeConfigurations(base, frameeworkOverrides, platformOverrides);
   }
-}
-```
-
-### Extension Points
-
-#### Custom AI Providers
-```typescript
-interface CustomAIProvider extends AIProvider {
-  configure(config: ProviderConfig): void;
-  healthCheck(): Promise<ProviderHealth>;
-}
-```
-
-#### Custom Formatters
-```typescript
-interface CustomFormatter {
-  name: string;
-  format(strategy: AIStrategy): string;
-  supports(framework: string): boolean;
 }
 ```
 
 ## 🛡️ Error Handling Architecture
 
-### Layered Error Handling
+### Cross-Platform Framework-Aware Error Handling
 
 ```typescript
-// 1. Infrastructure errors
-class BrowserError extends Error { /* ... */ }
+// 1. Platform-specific errors
+class WebBrowserError extends Error { /* ... */ }
+class MobileAppiumError extends Error { /* ... */ }
 class NetworkError extends Error { /* ... */ }
 
-// 2. Business logic errors  
-class SelectorGenerationError extends Error { /* ... */ }
-class ValidationError extends Error { /* ... */ }
+// 2. Framework-specific errors
+class FrameworkDetectionError extends Error {
+  constructor(message: string, public readonly detectedFrameworks: string[]) {
+    super(message);
+  }
+}
 
-// 3. User-facing errors
-class UserFriendlyError extends Error {
+class FrameworkStrategyError extends Error {
+  constructor(message: string, public readonly framework: string) {
+    super(message);
+  }
+}
+
+// 3. Cross-platform user-facing errors
+class CrossPlatformError extends Error {
   constructor(
     message: string,
-    public readonly suggestion: string,
-    public readonly code: string
-  ) { /* ... */ }
+    public readonly platform: Platform,
+    public readonly framework?: string,
+    public readonly suggestion?: string,
+    public readonly code?: string
+  ) {
+    super(message);
+  }
 }
 ```
 
-### Recovery Strategies
+### Framework-Aware Recovery Strategies
 
 ```typescript
 class ErrorRecoveryManager {
-  async handleError(error: Error, context: OperationContext): Promise<RecoveryResult> {
-    // 1. Classify error type
-    // 2. Determine recovery strategy
-    // 3. Execute recovery with fallbacks
-    // 4. Log for debugging
+  async handleFrameworkError(
+    error: FrameworkStrategyError, 
+    context: OperationContext
+  ): Promise<RecoveryResult> {
+    
+    // 1. Try fallback framework detection
+    if (error instanceof FrameworkDetectionError) {
+      return this.tryFallbackDetection(context);
+    }
+    
+    // 2. Fallback to vanilla strategy
+    if (error instanceof FrameworkStrategyError) {
+      return this.fallbackToVanillaStrategy(context);
+    }
+    
+    // 3. Cross-platform fallbacks
+    return this.tryCrossPlatformFallback(context);
   }
 }
 ```
 
 ## 📊 Performance Architecture
 
-### Optimization Strategies
+### Cross-Platform Optimization Strategies
 
-#### Lazy Loading
-- AI providers loaded on demand
-- Framework formatters instantiated when needed
-- Browser contexts created per session
-
-#### Caching
-- Element analysis results cached per session
-- AI responses cached for identical contexts
-- Browser automation artifacts reused
-
-#### Resource Management
+#### Framework-Aware Lazy Loading
 ```typescript
-class ResourceManager {
+class FrameworkStrategyLoader {
+  private strategies: Map<string, ISelectorGeneratorStrategy> = new Map();
+  
+  async getStrategy(framework: string): Promise<ISelectorGeneratorStrategy> {
+    if (!this.strategies.has(framework)) {
+      const strategy = await this.loadStrategy(framework);
+      this.strategies.set(framework, strategy);
+    }
+    return this.strategies.get(framework)!;
+  }
+  
+  private async loadStrategy(framework: string): Promise<ISelectorGeneratorStrategy> {
+    // Dynamic imports for framework strategies
+    switch (framework) {
+      case 'react':
+        const { ReactStrategy } = await import('./strategies/react-strategy.js');
+        return new ReactStrategy();
+      // ... other frameworks
+    }
+  }
+}
+```
+
+#### Cross-Platform Resource Management
+```typescript
+class CrossPlatformResourceManager {
   private readonly pools = {
-    browsers: new BrowserPool(),
+    webBrowsers: new BrowserPool(),
+    mobileConnections: new AppiumPool(),
     aiConnections: new ConnectionPool(),
-    workers: new WorkerPool()
+    strategyInstances: new StrategyPool()
   };
   
   async cleanup(): Promise<void> {
-    // Graceful resource cleanup
+    await Promise.all([
+      this.pools.webBrowsers.cleanup(),
+      this.pools.mobileConnections.cleanup(),
+      this.pools.aiConnections.cleanup(),
+      this.pools.strategyInstances.cleanup()
+    ]);
+  }
+}
+```
+
+#### Framework-Aware Caching
+```typescript
+interface CacheKey {
+  elementHash: string;
+  framework: string;
+  platform: Platform;
+  aiEnabled: boolean;
+}
+
+class FrameworkAwareCache {
+  private cache: Map<string, SelectorResult> = new Map();
+  
+  get(key: CacheKey): SelectorResult | undefined {
+    const cacheKeyString = this.serializeCacheKey(key);
+    return this.cache.get(cacheKeyString);
+  }
+  
+  set(key: CacheKey, result: SelectorResult): void {
+    const cacheKeyString = this.serializeCacheKey(key);
+    this.cache.set(cacheKeyString, result);
   }
 }
 ```
 
 ---
 
-**Want to learn about security considerations?** Check out the **Security** page next!
+**Want to learn about security considerations?** Check out the **[Security](Security)** page to understand how Best-Locator handles API keys, data privacy, and cross-platform security!
