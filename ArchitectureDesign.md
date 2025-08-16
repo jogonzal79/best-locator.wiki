@@ -155,7 +155,7 @@ class StrategyFactory {
 
 ### Complete Processing Pipeline
 
-```
+```mermaid
 graph TD
     A[CLI Command] --> B[Command Handler]
     B --> C{Is Web or Mobile?}
@@ -168,7 +168,7 @@ graph TD
     F --> G[Element Info Extraction]
     G --> H[ARIA Calculator]
     H --> I[Stack Strategy Resolver]
-    I --> J[Selected Strategy (e.g. ReactStrategy)]
+    I --> J[Selected Strategy e.g. ReactStrategy]
     J --> K{Use AI?}
     K -->|Yes| L[AI Engine]
     L --> M[AI Orchestrator]
