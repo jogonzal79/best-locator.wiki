@@ -1,16 +1,18 @@
 # Testing Guide
 
-Comprehensive testing strategies for Best-Locator to ensure reliability and quality.
+Comprehensive testing strategies for Best-Locator to ensure reliability and quality across web and mobile platforms with framework-aware intelligence.
 
 ## 🧪 Testing Philosophy
 
 Best-Locator uses a multi-layered testing approach:
 
-1. **Unit Tests** - Test individual components in isolation
-2. **Integration Tests** - Test component interactions
-3. **End-to-End Tests** - Test complete user workflows
-4. **Manual Testing** - Real-world usage validation
-5. **Performance Testing** - Ensure acceptable response times
+1. **Unit Tests** - Test individual components and strategy implementations
+2. **Integration Tests** - Test component interactions and framework integration
+3. **Cross-Platform Tests** - Test web and mobile functionality
+4. **Framework-Aware Tests** - Test stack-specific optimizations
+5. **End-to-End Tests** - Test complete user workflows
+6. **Manual Testing** - Real-world usage validation
+7. **Performance Testing** - Ensure acceptable response times across platforms
 
 ## 🚀 Quick Testing
 
@@ -24,15 +26,32 @@ node scripts/test-package.js
 This script tests:
 - Package installation and imports
 - CLI command registration
+- Framework-aware strategy loading
 - Basic functionality verification
+- Cross-platform capabilities
 - Build integrity
+
+### Framework Strategy Testing
+```bash
+node scripts/test-stack-strategies.js
+```
+
+This tests:
+- React strategy implementation
+- Vue strategy implementation
+- Angular strategy implementation
+- ASP.NET strategy implementation
+- Custom strategy loading
 
 ### Expected Output
 ```
 ✅ Package can be imported
 ✅ Main commands are registered
+✅ Framework strategies load correctly
+✅ Cross-platform commands available
 ✅ Build artifacts are present
 ✅ Basic functionality works
+✅ Mobile commands registered
 ```
 
 ## 🔧 Development Testing
@@ -47,332 +66,474 @@ This script tests:
    npm run build
    ```
 
-2. **Prepare Test Sites**
-   Use these reliable test websites:
+2. **Setup Cross-Platform Testing**
+   ```bash
+   # Web testing setup
+   npx playwright install
+   
+   # Mobile testing setup (optional)
+   npm install -g appium
+   appium driver install uiautomator2
+   appium driver install xcuitest
+   ```
+
+3. **Prepare Test Applications**
+   Use these reliable test targets:
+   
+   **Web Applications:**
    - `https://playwright.dev` - Modern, well-structured
-   - `https://example.com` - Simple, stable
-   - `https://httpbin.org/forms/post` - Form testing
-   - `https://todomvc.com/examples/react/` - Interactive elements
+   - `https://react-demo.com` - React application
+   - `https://angular.io` - Angular application
+   - `https://vuejs.org` - Vue.js application
+   - `https://todomvc.com/examples/react/` - Interactive React elements
+   
+   **Mobile Applications:**
+   - Sample APK files for Android testing
+   - Sample .app files for iOS testing
 
 ### Manual Testing Checklist
 
-#### Core Commands Testing
-Test each command with different scenarios:
+#### Core Web Commands Testing
+Test each command with different frameworks:
 
 ```bash
-# Basic element selection
-node dist/index.js pick https://playwright.dev
+# Basic element selection with framework awareness
+node dist/index.js pick https://react-app.com --stack react
+node dist/index.js pick https://vue-app.com --stack vue
+node dist/index.js pick https://angular-app.com --stack angular
 
-# Multiple element selection
-node dist/index.js pick-multiple https://playwright.dev
+# Multiple element selection with stack optimization
+node dist/index.js pick-multiple https://react-app.com --stack react --ai
 
-# Interactive toggle mode
-node dist/index.js pick-toggle https://playwright.dev
+# Professional toggle mode with framework intelligence
+node dist/index.js pick-toggle https://complex-app.com --stack react --ai --explain
 
-# Validation command
-node dist/index.js validate "button[aria-label='Get started']" https://playwright.dev
+# Validation with framework context
+node dist/index.js validate https://react-app.com "button[data-testid='submit']"
+```
+
+#### Mobile Commands Testing
+```bash
+# Start Appium server first
+appium &
+
+# Mobile element selection
+node dist/index.js pick-mobile path/to/app.apk android
+node dist/index.js pick-mobile path/to/app.app ios
+
+# Multiple mobile elements
+node dist/index.js pick-mobile-multiple path/to/app.apk android
+
+# Mobile visual inspector
+node dist/index.js mobile-inspector path/to/app.apk android
 ```
 
 #### Framework Output Testing
-Verify correct output for each supported framework:
+Verify correct output for each supported framework and language:
 
 ```bash
-# Playwright format (default)
-node dist/index.js pick https://example.com --framework playwright
+# Playwright with different languages
+node dist/index.js pick https://app.com playwright typescript --stack react
+node dist/index.js pick https://app.com playwright python --stack vue
+node dist/index.js pick https://app.com playwright java --stack angular
 
-# Selenium format
-node dist/index.js pick https://example.com --framework selenium
+# Selenium with framework awareness
+node dist/index.js pick https://app.com selenium javascript --stack react
+node dist/index.js pick https://app.com selenium csharp --stack aspnet
 
-# Cypress format
-node dist/index.js pick https://example.com --framework cypress
+# Cypress with modern frameworks
+node dist/index.js pick https://app.com cypress typescript --stack vue
 ```
 
-#### AI Provider Testing
-Test both AI providers if available:
-
+#### AI Provider Testing with Framework Context
 ```bash
-# OpenAI testing
-OPENAI_API_KEY=your-key node dist/index.js pick https://complex-site.com
+# OpenAI with framework-aware prompts
+OPENAI_API_KEY=your-key node dist/index.js pick https://complex-app.com --stack react --ai --explain
 
-# Ollama testing (with Ollama running)
-node dist/index.js pick https://complex-site.com --provider ollama
+# Ollama with framework context (with Ollama running)
+node dist/index.js pick https://complex-app.com --stack angular --ai --explain
 ```
 
 ## 🎯 Comprehensive Testing Scenarios
 
-### Website Type Testing
+### Framework-Specific Testing
 
-#### Static Websites
-- Simple HTML sites
-- Documentation sites
-- Landing pages
+#### React Applications
+```bash
+# Test React-specific patterns
+node dist/index.js pick-toggle https://react-app.com --stack react --ai
+```
+**Test Focus**: 
+- `data-testid` prioritization
+- React DevTools attributes
+- Component-based selectors
+- CSS-in-JS pattern avoidance
 
-**Test Focus**: Basic selector generation, stable attributes
+#### Vue.js Applications
+```bash
+# Test Vue-specific patterns
+node dist/index.js pick-toggle https://vue-app.com --stack vue --ai
+```
+**Test Focus**:
+- Vue directives recognition
+- Component pattern detection
+- Scoped CSS avoidance
+- Vue DevTools integration
 
-#### Single Page Applications (SPAs)
-- React applications
-- Vue.js applications
-- Angular applications
+#### Angular Applications
+```bash
+# Test Angular-specific patterns
+node dist/index.js pick-toggle https://angular-app.com --stack angular --ai
+```
+**Test Focus**:
+- `ng-*` directive recognition
+- `formControlName` prioritization
+- Angular Material pattern handling
+- Angular testing utility compatibility
 
-**Test Focus**: Dynamic content handling, component selectors
+#### ASP.NET Applications
+```bash
+# Test ASP.NET patterns
+node dist/index.js pick-toggle https://aspnet-app.com --stack aspnet --ai
+```
+**Test Focus**:
+- Server-rendered patterns
+- Stable `id` with `_` conventions
+- ASP.NET control patterns
+- ViewState handling
 
-#### E-commerce Sites
-- Product listings
-- Shopping carts
-- Checkout forms
+### Cross-Platform Testing Scenarios
 
-**Test Focus**: Complex forms, dynamic pricing, inventory changes
+#### Web to Mobile Workflow
+1. Test web application with framework awareness
+2. Test mobile version of same application
+3. Compare selector strategies
+4. Verify consistent user experience
 
-#### Admin Dashboards
-- Data tables
-- Complex forms
-- Modal dialogs
+#### Platform-Specific Optimizations
+```bash
+# Web-optimized selectors
+node dist/index.js pick https://web-app.com --stack react --ai
 
-**Test Focus**: Table navigation, form handling, overlay elements
+# Mobile-optimized selectors (same app)
+node dist/index.js mobile-inspector mobile-app.apk android
+```
 
 ### Element Type Testing
 
-#### Text Elements
-```bash
-# Headlines, paragraphs, labels
-node dist/index.js pick https://example.com
-# Select: h1, h2, p, span elements
-```
+#### Framework-Aware Element Selection
 
-#### Interactive Elements
-```bash
-# Buttons, links, inputs
-node dist/index.js pick https://playwright.dev
-# Select: buttons, links, form inputs
-```
+**React Components**:
+- Test React components with `data-testid`
+- Test React hooks and state management
+- Test React router navigation elements
 
-#### Complex Components
-```bash
-# Dropdowns, modals, carousels
-node dist/index.js pick-toggle https://complex-ui-site.com
-# Select: select elements, modal triggers, carousel controls
-```
+**Vue Components**:
+- Test Vue components with `v-test` attributes
+- Test Vue router links
+- Test Vuex state-dependent elements
 
-#### Accessibility Elements
+**Angular Components**:
+- Test Angular form controls
+- Test Angular Material components
+- Test Angular router outlets
+
+#### Complex UI Patterns
 ```bash
-# ARIA-labeled elements, roles
-node dist/index.js pick https://accessible-site.com
-# Select: elements with aria-label, role attributes
+# Modern SPA navigation
+node dist/index.js pick-toggle https://spa-app.com --stack react --ai
+
+# Dynamic content with framework context
+node dist/index.js pick https://dynamic-app.com --stack vue --ai --explain
 ```
 
 ## 🔍 Quality Assurance Testing
 
-### Selector Quality Metrics
+### Framework-Aware Selector Quality
 
-#### Stability Test
-1. Generate selector for an element
-2. Refresh the page
-3. Verify selector still works
-4. Make minor UI changes
-5. Verify selector remains valid
+#### Stability Test by Framework
+```bash
+# React stability test
+node dist/index.js pick https://react-app.com --stack react
+# Verify: Prioritizes data-testid over CSS classes
 
-#### Uniqueness Test
-1. Generate selector
-2. Run `document.querySelectorAll(selector)`
-3. Verify only one element matches
-4. Test on similar elements
+# Vue stability test  
+node dist/index.js pick https://vue-app.com --stack vue
+# Verify: Avoids Vue scoped styles, uses semantic attributes
 
-#### Readability Test
-Review generated selectors for:
-- Semantic meaning
-- Human readability
-- Maintenance friendliness
+# Angular stability test
+node dist/index.js pick https://angular-app.com --stack angular
+# Verify: Uses formControlName, avoids Angular internal classes
+```
+
+#### Cross-Framework Comparison
+1. Select same logical element on different framework versions
+2. Compare selector strategies
+3. Verify framework-appropriate patterns
+4. Test selector maintainability
 
 ### Performance Testing
 
-#### Response Time Testing
+#### Framework-Aware Performance
 ```bash
-# Time the selector generation
-time node dist/index.js pick https://example.com
+# Time framework detection and strategy selection
+time node dist/index.js pick https://react-app.com --stack react
+
+# Time cross-platform generation
+time node dist/index.js mobile-inspector app.apk android
 ```
 
 **Acceptable benchmarks**:
-- Rule-based generation: < 2 seconds
-- AI-powered generation: < 10 seconds
-- Page load + selection: < 15 seconds
+- Framework detection: < 500ms
+- Strategy-based generation: < 2 seconds
+- AI-powered with framework context: < 10 seconds
+- Mobile inspector startup: < 5 seconds
+- Cross-page toggle mode: < 3 seconds per element
 
-#### Memory Usage Testing
-Monitor memory consumption during:
-- Long testing sessions
-- Multiple consecutive selections
-- Large, complex websites
+#### Mobile Performance Testing
+- Screenshot capture speed
+- Element detection accuracy
+- UI responsiveness on localhost:8100
+- Memory usage during long sessions
 
 ### Error Handling Testing
 
-#### Network Issues
-- Test with slow internet connection
-- Test with intermittent connectivity
-- Test timeout scenarios
-
-#### Invalid Inputs
+#### Framework-Specific Errors
 ```bash
-# Invalid URLs
-node dist/index.js pick "not-a-url"
+# Invalid stack specification
+node dist/index.js pick https://app.com --stack invalid-framework
 
-# Inaccessible sites
-node dist/index.js pick https://localhost:99999
-
-# Malformed commands
-node dist/index.js invalid-command
+# Framework mismatch scenarios
+node dist/index.js pick https://react-app.com --stack angular
+# Should gracefully fallback or detect correct framework
 ```
 
-#### Browser Issues
-- Test with missing Playwright browsers
-- Test with browser crashes
-- Test with permission issues
+#### Cross-Platform Error Handling
+```bash
+# Mobile without Appium
+node dist/index.js mobile-inspector app.apk android
+# Should provide clear Appium setup instructions
+
+# Web with missing browsers
+node dist/index.js pick https://app.com --stack react
+# Should prompt for Playwright installation
+```
 
 ## 🤖 AI-Specific Testing
 
-### OpenAI Provider Testing
+### Framework-Aware AI Testing
 
-#### API Key Validation
+#### Context Enhancement Testing
 ```bash
-# Test with invalid key
-OPENAI_API_KEY=invalid node dist/index.js pick https://example.com
+# Test AI with React context
+OPENAI_API_KEY=key node dist/index.js pick https://react-app.com --stack react --ai --explain
+# Verify: AI understands React patterns and recommends data-testid
 
-# Test with expired key
-OPENAI_API_KEY=expired node dist/index.js pick https://example.com
-
-# Test with insufficient credits
-OPENAI_API_KEY=no-credits node dist/index.js pick https://example.com
+# Test AI with Vue context
+node dist/index.js pick https://vue-app.com --stack vue --ai --explain
+# Verify: AI recognizes Vue directives and component patterns
 ```
 
-#### Response Quality Testing
-1. Select complex elements
-2. Verify AI generates semantic selectors
-3. Test edge cases (nested elements, dynamic content)
-4. Validate retry mechanism works
-
-### Ollama Provider Testing
-
-#### Service Availability
+#### Cross-Platform AI Testing
 ```bash
-# Test with Ollama not running
-node dist/index.js pick https://example.com --provider ollama
+# Web AI with framework context
+node dist/index.js pick https://web-app.com --stack react --ai
 
-# Test with model not installed
-node dist/index.js pick https://example.com --provider ollama
+# Mobile AI (if implemented)
+node dist/index.js pick-mobile app.apk android --ai
 ```
 
-#### Model Performance
-Test different models:
-- `llama3.1` - Primary model
-- `codellama` - Code-focused model
-- `mistral` - Alternative model
+### Provider-Specific Framework Testing
+
+#### OpenAI with Framework Context
+```bash
+# Test framework-aware prompts
+OPENAI_API_KEY=key node dist/index.js pick https://complex-react-app.com --stack react --ai --explain
+```
+
+#### Ollama with Framework Context
+```bash
+# Test local AI with framework awareness
+ollama serve &
+node dist/index.js pick https://vue-app.com --stack vue --ai --explain
+```
+
+## 📱 Mobile-Specific Testing
+
+### Mobile Inspector Testing
+```bash
+# Start mobile inspector
+node dist/index.js mobile-inspector sample-app.apk android
+
+# Test scenarios:
+# 1. Navigate to http://localhost:8100
+# 2. Verify screenshot loads
+# 3. Click elements on screenshot
+# 4. Verify selector generation
+# 5. Test with complex mobile UI
+```
+
+### Cross-Platform Mobile Testing
+```bash
+# Android testing
+node dist/index.js mobile-inspector android-app.apk android
+
+# iOS testing (macOS only)
+node dist/index.js mobile-inspector ios-app.app ios
+
+# Cross-platform selector comparison
+# Compare selectors generated for same app on different platforms
+```
 
 ## 📊 Test Reporting
 
-### Manual Test Report Template
+### Framework-Aware Test Report Template
 
 ```markdown
 ## Test Session Report
 
 **Date**: YYYY-MM-DD
 **Tester**: Your Name
-**Version**: v2.2.0
+**Version**: v3.0.0
 **Environment**: macOS/Windows/Linux + Node.js version
 
-### Test Results
+### Framework Testing Results
 
-#### Core Functionality
-- [ ] Basic element selection
-- [ ] Multiple element selection
-- [ ] Toggle mode
-- [ ] Framework output formatting
+#### React Stack Testing
+- [ ] Framework detection accuracy
+- [ ] data-testid prioritization
+- [ ] CSS-in-JS pattern avoidance
+- [ ] React DevTools compatibility
 
-#### AI Features
-- [ ] OpenAI integration
-- [ ] Ollama integration
-- [ ] Fallback to rules engine
+#### Vue Stack Testing
+- [ ] Vue directive recognition
+- [ ] Scoped CSS handling
+- [ ] Component pattern detection
+- [ ] Vue DevTools integration
 
-#### Quality Metrics
-- Average generation time: X seconds
-- Selector success rate: X%
-- AI accuracy rate: X%
+#### Angular Stack Testing
+- [ ] ng-* directive support
+- [ ] formControlName prioritization
+- [ ] Angular Material compatibility
+- [ ] Angular testing utility support
+
+#### Cross-Platform Testing
+- [ ] Web framework awareness
+- [ ] Mobile inspector functionality
+- [ ] Consistent selector quality
+- [ ] Performance across platforms
+
+### AI Framework Integration
+- [ ] Framework-aware AI prompts
+- [ ] Stack-specific recommendations
+- [ ] Cross-platform AI consistency
 
 ### Issues Found
-1. Issue description
-2. Steps to reproduce
-3. Expected vs actual behavior
+1. Framework detection issues
+2. Strategy selection problems
+3. Cross-platform inconsistencies
+4. Mobile inspector bugs
 
-### Recommendations
-- Suggested improvements
-- Priority items for next release
+### Performance Metrics
+- Framework detection time: X ms
+- Average selector generation: X seconds
+- Mobile inspector responsiveness: X/10
+- AI accuracy with framework context: X%
 ```
 
-### Automated Testing Script
-
-Create a comprehensive test script:
+### Automated Framework Testing Script
 
 ```bash
 #!/bin/bash
-# comprehensive-test.sh
+# framework-aware-test.sh
 
-echo "🧪 Starting Best-Locator Test Suite"
+echo "🧪 Starting Best-Locator Framework-Aware Test Suite"
 
-# Test sites array
-SITES=(
-  "https://playwright.dev"
-  "https://example.com"
-  "https://httpbin.org/forms/post"
-)
+# Framework test configurations
+declare -A FRAMEWORKS
+FRAMEWORKS[react]="https://react-demo.com"
+FRAMEWORKS[vue]="https://vue-demo.com"
+FRAMEWORKS[angular]="https://angular-demo.com"
+FRAMEWORKS[aspnet]="https://aspnet-demo.com"
 
-# Test each site with each framework
-for site in "${SITES[@]}"; do
-  for framework in playwright selenium cypress; do
-    echo "Testing $site with $framework"
-    timeout 30s node dist/index.js pick "$site" --framework "$framework"
+# Test each framework with different testing tools
+for framework in "${!FRAMEWORKS[@]}"; do
+  site="${FRAMEWORKS[$framework]}"
+  echo "Testing $framework stack with $site"
+  
+  for tool in playwright selenium cypress; do
+    echo "  Testing $framework + $tool combination"
+    timeout 30s node dist/index.js pick "$site" "$tool" typescript --stack "$framework" --ai
+    
     if [ $? -eq 0 ]; then
-      echo "✅ Success: $site + $framework"
+      echo "  ✅ Success: $framework + $tool"
     else
-      echo "❌ Failed: $site + $framework"
+      echo "  ❌ Failed: $framework + $tool"
     fi
   done
 done
 
-echo "🏁 Test Suite Complete"
+# Test mobile platforms
+echo "Testing mobile platforms"
+if command -v appium &> /dev/null; then
+  echo "  Testing Android mobile inspector"
+  timeout 60s node dist/index.js mobile-inspector sample-app.apk android &
+  sleep 5
+  curl -f http://localhost:8100 > /dev/null
+  if [ $? -eq 0 ]; then
+    echo "  ✅ Mobile inspector accessible"
+  else
+    echo "  ❌ Mobile inspector failed"
+  fi
+  pkill -f "mobile-inspector"
+fi
+
+echo "🏁 Framework-Aware Test Suite Complete"
 ```
 
 ## 🐛 Bug Testing
 
-### Regression Testing
+### Framework-Specific Regression Testing
 Before each release:
-1. Test all basic commands
-2. Verify AI providers work
-3. Check framework outputs
-4. Test on previously problematic sites
+1. Test all framework strategies
+2. Verify cross-platform functionality
+3. Check mobile inspector stability
+4. Test AI integration with framework context
+5. Verify configuration file compatibility
 
 ### Edge Case Testing
-- Empty pages
-- Pages with no selectable elements
-- Pages with identical elements
-- Pages with complex CSS
-- Pages with heavy JavaScript
+- Mixed framework applications
+- Legacy framework versions
+- Custom framework configurations
+- Mobile apps with web views
+- Progressive Web Apps (PWAs)
 
-### Browser Compatibility
-- Test on different operating systems
-- Test with different browser versions
-- Test with browser extensions enabled
+### Browser and Device Compatibility
+- Test across different browsers
+- Test on various mobile devices
+- Test with different screen sizes
+- Test accessibility features
 
 ## 📝 Contributing Test Cases
 
-### Adding New Test Cases
-1. Identify untested scenarios
-2. Create reproducible test steps
-3. Document expected behavior
-4. Add to manual testing checklist
+### Adding Framework-Specific Tests
+1. Identify untested framework scenarios
+2. Create framework-specific test applications
+3. Document expected framework behaviors
+4. Add to automated testing suite
 
-### Reporting Test Results
-1. Use GitHub Issues for bugs
-2. Use GitHub Discussions for test feedback
-3. Include detailed reproduction steps
-4. Attach screenshots when helpful
+### Mobile Testing Contributions
+1. Provide sample mobile applications
+2. Test on various devices and OS versions
+3. Document mobile-specific patterns
+4. Report cross-platform inconsistencies
+
+### Reporting Framework Issues
+1. Specify framework and version
+2. Include framework-specific configuration
+3. Provide minimal reproduction steps
+4. Compare with expected framework patterns
 
 ---
 
-**Ready for deep technical details?** Check out the **Architecture & Design** page for system internals!
+**Ready for deep technical details?** Check out the **[Architecture & Design](Architecture-&-Design)** page for system internals and framework implementation details!
