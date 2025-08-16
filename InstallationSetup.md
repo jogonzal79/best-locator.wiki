@@ -2,36 +2,210 @@
 
 Get Best-Locator up and running on your system in just a few minutes.
 
-## 📋 System Requirements
+## 📋 Prerequisites
 
-- **Node.js**: v18 or higher
-- **npm**: Automatically installed with Node.js
-- **Operating System**: Windows, macOS, or Linux
+### For Web Testing
+Before installing, make sure you have:
 
-## 🚀 Quick Installation (Recommended)
+- **Node.js** (v18 or higher) - [[Download here](https://nodejs.org/)](https://nodejs.org/)
+- **npm** (installed automatically with Node.js)
 
-### Step 1: Install Best-Locator Globally
+Check your Node.js version:
+```bash
+node -v
+```
+
+### For Mobile Testing
+All of the above, plus:
+
+- **Appium 2.x**: The automation server
+- **Android Studio**: For the Android SDK (ANDROID_HOME) and emulators
+- **Xcode (on macOS)**: For iOS simulators and building .app files
+
+---
+
+## 🛠 Installation & Setup
+
+### Step 1: Install Best-Locator
 ```bash
 npm install -g bestlocator
 ```
 
-### Step 2: Install Playwright Browsers
+### Step 2: Install Web Browsers
+Best-Locator uses Playwright under the hood for web testing:
 ```bash
 npx playwright install
 ```
 
-### Step 3: Verify Installation
+### Step 3: Setup for Mobile Testing (Optional)
+```bash
+# Install Appium Server
+npm install -g appium
+
+# Install drivers for Android and iOS
+appium driver install uiautomator2
+appium driver install xcuitest
+```
+
+### Step 4: Verify Installation
 ```bash
 bestlocator hello
 ```
+You should see a welcome message. You're all set! 🎉
 
-If everything is working correctly, you should see a welcome message from Best-Locator.
+---
+
+## 🤖 AI Configuration
+
+Best-Locator's most powerful features are unlocked with AI. Choose between two providers:
+
+- **Ollama**: Free, private, and runs on your own machine
+- **OpenAI**: Paid (very inexpensive), cloud-based, and extremely powerful
+
+### Option 1: Ollama (Free, Local)
+
+#### 1. Install Ollama
+
+**macOS & Windows:**
+- Go to [[ollama.com](https://ollama.com/)](https://ollama.com)
+- Download, install, and run the application
+- You'll see a llama icon in your menu bar (macOS) or system tray (Windows)
+
+**Linux:**
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+#### 2. Download a Model
+```bash
+ollama pull llama3.1
+```
+
+#### 3. Verify Integration
+```bash
+bestlocator ai-test
+# Expected: ✅ AI is working correctly!
+```
+
+### Option 2: OpenAI (Paid, Cloud-Based)
+
+#### 1. Get an OpenAI API Key
+1. Go to [[OpenAI API Keys](https://platform.openai.com/account/api-keys)](https://platform.openai.com/account/api-keys)
+2. Click **Create new secret key**
+3. For maximum security, select **Permissions: Restricted**
+4. Grant these permissions:
+   - **Models**: Read
+   - **Model capabilities**: Write
+5. Copy the generated API key (`sk-...`) and save it securely
+
+#### 2. Set the API Key
+**Never write your API key directly in the config file.** Use an environment variable:
+
+```bash
+# Windows (CMD)
+set OPENAI_API_KEY=sk-your-key-here
+
+# Windows (PowerShell)
+$env:OPENAI_API_KEY='sk-your-key-here'
+
+# macOS / Linux
+export OPENAI_API_KEY='sk-your-key-here'
+```
+
+#### 3. Configure Best-Locator
+Edit your `best-locator.config.js` file:
+
+```javascript
+// best-locator.config.js
+ai: {
+  enabled: true,
+  provider: 'openai', // Switch to openai
+  openai: {
+    model: 'gpt-4o', // Or 'gpt-3.5-turbo'
+    // The apiKey is read automatically from the environment variable
+  }
+}
+```
+
+#### 4. Verify Integration
+```bash
+bestlocator ai-test
+# Expected: ✅ Connection to openai is successful!
+```
+
+---
+
+## ⚙️ Configuration File
+
+Run `bestlocator init` in your project's root directory to create a `best-locator.config.js` file:
+
+```javascript
+// best-locator.config.js
+export default {
+  defaultFramework: 'playwright',
+  defaultLanguage: 'typescript',
+  defaultStack: 'react', // Framework-aware selector generation
+  
+  // AI Configuration with Provider model
+  ai: {
+    enabled: true,
+    // Switch between 'ollama' or 'openai'
+    provider: 'ollama', 
+    
+    ollama: {
+      host: 'http://localhost:11434',
+      model: 'llama3.1',
+    },
+    openai: {
+      // API key is best set as an environment variable (OPENAI_API_KEY)
+      model: 'gpt-4o',
+    }
+  },
+  
+  // Custom data-* attributes for your web project
+  projectAttributes: [
+    'data-testid',
+    'data-cy', 
+    'data-test',
+    'data-qa'
+  ],
+
+  // Appium Configuration for Mobile
+  appium: {
+    enabled: true,
+    defaultPlatform: 'android',
+    capabilities: {
+      android: {
+        'appium:platformVersion': '12.0', // Set to match your device/emulator
+      },
+      ios: {
+        'appium:platformVersion': '16.0',
+        'appium:deviceName': 'iPhone 14',
+      }
+    }
+  },
+  
+  // URL shortcuts for the 'go' command
+  urls: {
+    local: 'http://localhost:3000',
+    staging: 'https://staging.myapp.com',
+  }
+};
+```
+
+### Using URL Aliases
+Once configured, you can use shortcuts for your most-used URLs:
+
+```bash
+bestlocator go local --ai --stack react # Uses http://localhost:3000 from your config
+```
+
+---
 
 ## 🔧 Alternative Installation Methods
 
 ### Using npx (No Global Installation)
 If you prefer not to install globally, you can use npx:
-
 ```bash
 # Install Playwright browsers first
 npx playwright install
@@ -42,7 +216,6 @@ npx bestlocator pick https://example.com
 
 ### For Developers (Local Development)
 If you want to contribute to Best-Locator or run it from source:
-
 ```bash
 # Clone the repository
 git clone https://github.com/jogonzal79/best-locator.git
@@ -58,90 +231,61 @@ npm run build
 node dist/index.js pick https://example.com
 ```
 
-## ⚙️ Configuration
-
-### Setting up AI Providers
-
-Best-Locator supports multiple AI providers for enhanced selector generation:
-
-#### OpenAI (Recommended)
-1. Get an API key from [[OpenAI Platform](https://platform.openai.com/api-keys)]
-2. Create the key with minimal permissions:
-   - **Models**: Read
-   - **Model capabilities**: Write
-3. Set the environment variable:
-
-```bash
-# Windows (Command Prompt)
-set OPENAI_API_KEY=your-api-key-here
-
-# Windows (PowerShell)
-$env:OPENAI_API_KEY="your-api-key-here"
-
-# macOS/Linux
-export OPENAI_API_KEY=your-api-key-here
-```
-
-#### [Ollama](https://ollama.ai/) (Free Alternative)
-1. Install [Ollama](https://ollama.ai/)
-2. Download a model:
-```bash
-ollama pull llama3.1
-```
-3. Start Ollama service:
-```bash
-ollama serve
-```
-
-## 🎯 First Steps
-
-Once installed, try these basic commands:
-
-### Basic Element Selection
-```bash
-bestlocator pick https://example.com
-```
-
-### Multiple Element Selection
-```bash
-bestlocator pick-multiple https://example.com
-```
-
-### Interactive Toggle Mode
-```bash
-bestlocator pick-toggle https://example.com
-```
+---
 
 ## ✅ Verify Your Setup
 
-Run this command to ensure everything is working:
-
+### Basic Web Testing
 ```bash
-bestlocator pick https://playwright.dev
+bestlocator pick https://playwright.dev --ai --stack react
+```
+
+### Mobile Testing (if configured)
+```bash
+# Start Appium server first
+appium
+
+# In another terminal, test mobile
+bestlocator mobile-inspector <path-to-app.apk> android
 ```
 
 You should see:
-1. A browser window opens
-2. The Playwright website loads
-3. Instructions appear to select an element
-4. After selection, a high-quality selector is generated
-
-## 🚨 Troubleshooting
-
-**Browser doesn't open:**
-- Run `npx playwright install` to install missing browsers
-
-**"Command not found" error:**
-- Make sure you installed globally with `-g` flag
-- Check that npm global bin directory is in your PATH
-
-**AI features not working:**
-- Verify your `OPENAI_API_KEY` environment variable is set
-- For Ollama, ensure the service is running: `ollama serve`
-
-**Permission errors on macOS/Linux:**
-- You may need to use `sudo` for global installation: `sudo npm install -g bestlocator`
+1. Browser/app opens correctly
+2. Best-Locator interface loads
+3. Framework-aware selectors are generated
+4. AI explanations work (if configured)
 
 ---
 
-**Next Steps:** Head over to **Basic Usage** to learn the essential commands!
+## 🚨 Troubleshooting
+
+### Browser Not Opening (Web)
+This usually means the Playwright browsers aren't installed:
+```bash
+npx playwright install
+```
+
+### Appium Not Working (Mobile)
+- **Connection Refused**: Make sure the Appium server is running (`appium`)
+- **Driver not found**: Install the required driver (`appium driver install uiautomator2`)
+- **ANDROID_HOME not set**: Ensure the ANDROID_HOME environment variable is configured correctly
+- **App Crashes or Fails to Start**: This can be due to compatibility issues
+
+**Recommended:** Using a physical device is often more stable than an emulator, as it avoids CPU architecture issues (x86_64 vs ARM).
+
+### AI Not Working
+1. **For Ollama**: Make sure Ollama is running and the model is downloaded
+2. **For OpenAI**: Verify your API key is set as an environment variable
+3. **Test the connection**:
+   ```bash
+   bestlocator ai-test
+   ```
+
+### Command Not Found
+- Make sure you installed globally with `-g` flag
+- Check that npm global bin directory is in your PATH
+- On macOS/Linux, you may need `sudo npm install -g bestlocator`
+
+---
+
+**Next Steps:** Head over to **[[Basic Usage](https://claude.ai/chat/Basic-Usage)](Basic-Usage)** to learn the essential commands!
