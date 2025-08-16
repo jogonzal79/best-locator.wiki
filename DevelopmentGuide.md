@@ -9,6 +9,7 @@ Welcome to the Best-Locator development guide! This page contains everything you
 - **npm**: Latest version
 - **Git**: For version control
 - **Code Editor**: VS Code recommended
+- **Appium**: For mobile development (optional)
 
 ### Setting Up the Development Environment
 
@@ -24,51 +25,87 @@ Welcome to the Best-Locator development guide! This page contains everything you
    npm install
    ```
 
-3. **Build the Project**
+3. **Install Additional Tools**
+   ```bash
+   # For web testing
+   npx playwright install
+   
+   # For mobile development (optional)
+   npm install -g appium
+   appium driver install uiautomator2
+   appium driver install xcuitest
+   ```
+
+4. **Build the Project**
    ```bash
    npm run build
    ```
 
-4. **Run in Development Mode**
+5. **Run in Development Mode**
    ```bash
-   # Test your changes
-   node dist/index.js pick https://example.com
+   # Test web functionality
+   node dist/index.js pick https://example.com --stack react
+   
+   # Test mobile functionality (requires Appium server)
+   node dist/index.js mobile-inspector path/to/app.apk android
    ```
 
 ## 📁 Project Structure
 
-Understanding the codebase architecture:
+Understanding the modern codebase architecture:
 
 ```
 src/
-├── app/                 # Infrastructure & Core Services
-│   ├── BrowserManager.ts    # Browser automation management
-│   ├── Logger.ts           # Logging utilities
+├── app/                         # Infrastructure & Core Services
+│   ├── BrowserManager.ts        # Browser automation management
+│   ├── Logger.ts                # Logging utilities
 │   └── ...
-├── commands/            # CLI Command Implementations
-│   ├── pick.ts             # Main selection command
-│   ├── pick-multiple.ts    # Multiple element selection
-│   ├── pick-toggle.ts      # Interactive toggle mode
-│   ├── validate.ts         # Selector validation
-│   └── hello.ts            # Welcome command
-├── core/                # The Application Brain
-│   ├── ai/                 # AI-Specific Modules
-│   │   ├── AIOrchestrator.ts   # AI coordination & retry logic
-│   │   ├── providers/          # AI provider implementations
-│   │   └── prompts/            # AI prompt templates
-│   ├── SelectorGenerator.ts    # Main selector generation logic
-│   ├── FrameworkFormatter.ts   # Output formatting for frameworks
-│   ├── AriaCalculator.ts      # Accessibility context enrichment
+├── commands/                    # CLI Command Implementations
+│   ├── pick.ts                  # Main selection command (web)
+│   ├── pick-multiple.ts         # Multiple element selection (web)
+│   ├── pick-toggle.ts           # Interactive toggle mode (web)
+│   ├── pick-mobile.ts           # Mobile element selection (Appium)
+│   ├── pick-mobile-multiple.ts  # Multiple mobile element selection
+│   ├── mobile-inspector.ts      # Interactive mobile inspector
+│   ├── validate.ts              # Selector validation
+│   ├── go.ts                    # Open alias URL and pick
+│   ├── ai-test.ts               # Quick test of AI integration
+│   ├── init.ts                  # Generate config template
+│   ├── config.ts                # Display current configuration
+│   ├── hello.ts                 # Welcome command
 │   └── ...
-├── injected-scripts/    # Browser-Side JavaScript
-│   ├── element-picker.js   # Element selection UI
-│   ├── dom-analyzer.js     # DOM analysis utilities
+├── core/                        # The Application Brain
+│   ├── ai/                      # AI-Specific Modules
+│   │   ├── AIOrchestrator.ts       # AI coordination & retry logic
+│   │   ├── prompts/                # Prompt templates
+│   │   ├── providers/              # Provider integrations (e.g., Ollama)
+│   │   └── ...
+│   ├── generators/             # Selector Generator Logic
+│   │   ├── base-generator.ts       # Base reusable logic
+│   │   ├── selector-strategy.ts    # Stack strategy interface
+│   │   ├── react-strategy.ts       # React-specific logic
+│   │   ├── angular-strategy.ts     # Angular-specific logic
+│   │   ├── vue-strategy.ts         # Vue-specific logic
+│   │   ├── aspnet-strategy.ts      # ASP.NET-specific logic
+│   │   └── ...
+│   ├── SelectorGenerator.ts    # Main selector generation orchestrator
+│   ├── FrameworkFormatter.ts   # Output formatting per framework
+│   ├── AriaCalculator.ts       # Accessibility context enrichment
 │   └── ...
-├── types/              # TypeScript Definitions
-│   ├── interfaces.ts       # Core interfaces
-│   ├── ai-types.ts        # AI-related types
+├── injected-scripts/           # Browser-Side JavaScript
+│   ├── element-picker.js       # Element selection UI
+│   ├── dom-analyzer.js         # DOM analysis utilities
+│   ├── toggle-mode.js          # Persistent toggle mode for web
 │   └── ...
-└── index.ts            # CLI Entry Point
+├── mobile-ui/                  # UI scripts for Appium visual picking
+│   ├── picker-ui.js            # Visual picker overlay (mobile)
+│   └── ...
+├── types/                      # TypeScript Definitions
+│   ├── interfaces.ts           # Core interfaces
+│   ├── ai-types.ts             # AI-related types
+│   ├── selector-types.ts       # Selector strategy types
+│   └── ...
+└── index.ts                    # CLI Entry Point
 ```
 
 ## 🧠 Architecture Overview
@@ -76,50 +113,71 @@ src/
 ### Core Design Principles
 
 1. **Separation of Concerns**: Each module has a single, well-defined responsibility
-2. **Strategy Pattern**: AI vs Rules-based generation strategies
+2. **Strategy Pattern**: Framework-aware selector generation strategies
 3. **Provider Pattern**: Multiple AI providers (OpenAI, Ollama)
-4. **Dependency Injection**: Loose coupling between components
+4. **Cross-Platform Design**: Unified interface for web and mobile
+5. **Modular Architecture**: Easy to extend with new frameworks and strategies
 
 ### Key Components
 
 #### SelectorGenerator
-The main orchestrator that decides between rule-based and AI-powered generation:
+The main orchestrator that decides between framework-aware strategies:
 
 ```typescript
 class SelectorGenerator {
-  async generate(element: ElementInfo): Promise<Selector> {
-    // 1. Analyze element stability
-    // 2. Choose generation strategy
-    // 3. Generate selector
-    // 4. Validate result
+  async generate(element: ElementInfo, stack?: string): Promise<Selector> {
+    // 1. Detect or use provided framework stack
+    // 2. Select appropriate strategy (React, Vue, Angular, etc.)
+    // 3. Apply framework-specific optimizations
+    // 4. Generate selector using strategy
+    // 5. Validate result with framework patterns
   }
+}
+```
+
+#### Stack Strategy System
+Framework-specific selector generation strategies:
+
+```typescript
+interface ISelectorGeneratorStrategy {
+  generateSelector(element: ElementInfo): Promise<Selector>;
+  validateSelector(selector: string): boolean;
+  getPriorityAttributes(): string[];
+  getAvoidPatterns(): RegExp[];
+}
+
+class ReactStrategy implements ISelectorGeneratorStrategy {
+  // React-specific optimizations
+  // Prioritizes data-testid, roles, React patterns
 }
 ```
 
 #### AIOrchestrator
-Handles AI interactions with retry logic and validation:
+Enhanced AI interactions with framework context:
 
 ```typescript
 class AIOrchestrator {
-  async generateStrategy(context: ElementContext): Promise<AIStrategy> {
-    // 1. Send enriched context to AI
-    // 2. Validate AI response with Zod
-    // 3. Retry with repair prompts if needed
-    // 4. Return validated strategy
+  async generateStrategy(context: ElementContext, stack?: string): Promise<AIStrategy> {
+    // 1. Include framework context in AI prompt
+    // 2. Send enriched context to AI with stack information
+    // 3. Validate AI response with framework-aware validation
+    // 4. Apply stack-specific post-processing
+    // 5. Return validated strategy
   }
 }
 ```
 
-#### AriaCalculator
-Enriches element context with accessibility information:
+#### Mobile Inspector
+Visual mobile testing interface:
 
 ```typescript
-class AriaCalculator {
-  calculateAccessibleInfo(element: Element): AccessibleInfo {
-    // 1. Calculate accessible role
-    // 2. Determine accessible name
-    // 3. Find semantic relationships
-    // 4. Return enriched context
+class MobileInspector {
+  async startInspector(appPath: string, platform: string): Promise<void> {
+    // 1. Start Appium session
+    // 2. Launch web UI at localhost:8100
+    // 3. Capture and serve device screenshots
+    // 4. Handle user interactions on screenshots
+    // 5. Generate mobile-optimized selectors
   }
 }
 ```
@@ -128,39 +186,51 @@ class AriaCalculator {
 
 ### Code Conventions
 
-- **TypeScript**: Strict mode enabled
+- **TypeScript**: Strict mode enabled with comprehensive typing
 - **ESM Modules**: All imports must include `.js` extension
 - **Formatting**: Use Prettier for consistent code style
-- **Linting**: ESLint configuration provided
+- **Linting**: ESLint configuration with Best-Locator specific rules
+- **Framework Patterns**: Follow strategy pattern for new stack support
 
 ### Git Workflow
 
 1. **Create Feature Branch**
    ```bash
-   git checkout -b feature/amazing-new-feature
+   git checkout -b feature/add-svelte-support
+   # or
+   git checkout -b feature/mobile-inspector-improvements
    ```
 
 2. **Make Your Changes**
-   - Write code
-   - Add tests
+   - Write code following architecture patterns
+   - Add tests for new functionality
    - Update documentation
+   - Test with multiple frameworks/platforms
 
 3. **Test Your Changes**
    ```bash
    npm run build
-   node scripts/test-package.js
+   
+   # Test web functionality with different stacks
+   node dist/index.js pick https://react-app.com --stack react
+   node dist/index.js pick https://vue-app.com --stack vue
+   
+   # Test mobile functionality (if applicable)
+   appium &
+   node dist/index.js mobile-inspector app.apk android
    ```
 
 4. **Commit and Push**
    ```bash
    git add .
-   git commit -m "feat: add amazing new feature"
-   git push origin feature/amazing-new-feature
+   git commit -m "feat: add Svelte framework support"
+   git push origin feature/add-svelte-support
    ```
 
 5. **Create Pull Request**
    - Open PR against `main` branch
-   - Describe your changes clearly
+   - Describe your changes and framework impact
+   - Include testing across web/mobile platforms
    - Link any related issues
 
 ### Testing Strategy
@@ -169,28 +239,86 @@ class AriaCalculator {
 ```bash
 # Run basic package tests
 node scripts/test-package.js
+
+# Test framework-specific functionality
+node scripts/test-stack-strategies.js
 ```
 
-#### Manual Testing
-Test with various websites and frameworks:
+#### Framework Testing
+Test with various technology stacks:
 
 ```bash
-# Test different frameworks
-node dist/index.js pick https://playwright.dev --framework playwright
-node dist/index.js pick https://selenium.dev --framework selenium
-node dist/index.js pick https://cypress.io --framework cypress
+# Test React applications
+node dist/index.js pick https://react-demo.com --stack react --ai
 
-# Test AI providers
-OPENAI_API_KEY=your-key node dist/index.js pick https://example.com
-# (with Ollama running) node dist/index.js pick https://example.com
+# Test Angular applications  
+node dist/index.js pick https://angular-demo.com --stack angular --ai
+
+# Test Vue applications
+node dist/index.js pick https://vue-demo.com --stack vue --ai
+
+# Test ASP.NET applications
+node dist/index.js pick https://aspnet-demo.com --stack aspnet --ai
 ```
 
-#### Integration Testing
-- Test on various website types (React, Angular, Vue)
-- Verify selector quality and stability
-- Check framework output formatting
+#### Cross-Platform Testing
+```bash
+# Test web frameworks
+node dist/index.js pick-toggle https://demo-app.com --stack react
+
+# Test mobile platforms (requires Appium)
+node dist/index.js mobile-inspector sample-app.apk android
+node dist/index.js mobile-inspector sample-app.app ios
+```
+
+#### AI Provider Testing
+```bash
+# Test with OpenAI
+OPENAI_API_KEY=your-key node dist/index.js pick https://example.com --ai --stack react
+
+# Test with Ollama (ensure ollama serve is running)
+node dist/index.js pick https://example.com --ai --stack vue
+```
 
 ## 🧪 Adding New Features
+
+### Adding a New Framework Stack
+
+1. **Create Strategy Implementation**
+   ```typescript
+   // src/core/generators/svelte-strategy.ts
+   export class SvelteStrategy implements ISelectorGeneratorStrategy {
+     getPriorityAttributes(): string[] {
+       return ['data-testid', 'data-cy', 'bind:this'];
+     }
+     
+     getAvoidPatterns(): RegExp[] {
+       return [/^svelte-[a-f0-9]+/, /^s-/]; // Svelte scoped styles
+     }
+     
+     async generateSelector(element: ElementInfo): Promise<Selector> {
+       // Svelte-specific selector generation logic
+     }
+   }
+   ```
+
+2. **Register Strategy**
+   ```typescript
+   // src/core/SelectorGenerator.ts
+   private getStrategy(stack: string): ISelectorGeneratorStrategy {
+     switch (stack) {
+       case 'svelte':
+         return new SvelteStrategy();
+       // ... other cases
+     }
+   }
+   ```
+
+3. **Update Configuration Schema**
+   ```typescript
+   // src/types/interfaces.ts
+   type SupportedStack = 'react' | 'vue' | 'angular' | 'svelte' | /* ... */;
+   ```
 
 ### Adding a New Command
 
@@ -198,7 +326,7 @@ OPENAI_API_KEY=your-key node dist/index.js pick https://example.com
    ```typescript
    // src/commands/my-command.ts
    export async function myCommand(args: CommandArgs): Promise<void> {
-     // Implementation
+     // Implementation with framework awareness
    }
    ```
 
@@ -208,7 +336,29 @@ OPENAI_API_KEY=your-key node dist/index.js pick https://example.com
    program
      .command('my-command')
      .description('My amazing command')
+     .option('--stack <framework>', 'Technology stack')
      .action(myCommand);
+   ```
+
+### Adding Mobile Platform Support
+
+1. **Extend Mobile Inspector**
+   ```typescript
+   // src/commands/mobile-inspector.ts
+   async function handleNewPlatform(appPath: string, platform: string) {
+     // Platform-specific Appium capabilities
+     // Custom screenshot handling
+     // Platform-specific selector generation
+   }
+   ```
+
+2. **Add Platform-Specific Logic**
+   ```typescript
+   // src/mobile-ui/platform-handlers/
+   export class NewPlatformHandler {
+     async captureScreenshot(): Promise<Buffer> { /* ... */ }
+     async getElementAtCoordinates(x: number, y: number): Promise<Element> { /* ... */ }
+   }
    ```
 
 ### Adding a New AI Provider
@@ -217,24 +367,9 @@ OPENAI_API_KEY=your-key node dist/index.js pick https://example.com
    ```typescript
    // src/core/ai/providers/MyProvider.ts
    export class MyProvider implements AIProvider {
-     async generateStrategy(prompt: string): Promise<AIResponse> {
-       // Implementation
+     async generateStrategy(prompt: string, context: FrameworkContext): Promise<AIResponse> {
+       // Include framework context in AI interactions
      }
-   }
-   ```
-
-2. **Register Provider**
-   ```typescript
-   // Add to provider factory
-   ```
-
-### Adding a New Framework
-
-1. **Extend FrameworkFormatter**
-   ```typescript
-   // src/core/FrameworkFormatter.ts
-   formatForMyFramework(strategy: AIStrategy): string {
-     // Implementation
    }
    ```
 
@@ -242,73 +377,102 @@ OPENAI_API_KEY=your-key node dist/index.js pick https://example.com
 
 ### Enable Debug Logging
 ```bash
-DEBUG=best-locator:* node dist/index.js pick https://example.com
+DEBUG=best-locator:* node dist/index.js pick https://example.com --stack react
 ```
 
 ### Common Debug Scenarios
 
-1. **AI Not Working**: Check API keys and provider status
-2. **Selector Issues**: Test with simple, well-structured websites
-3. **Browser Issues**: Verify Playwright installation
-4. **Build Issues**: Clear `dist/` and rebuild
+1. **Framework Detection Issues**: Check strategy selection logic
+2. **AI Not Working**: Verify API keys and provider status
+3. **Mobile Issues**: Check Appium server and device connections
+4. **Selector Quality**: Test with framework-specific test apps
+5. **Toggle Mode Issues**: Debug injected scripts and browser state
 
 ### Development Tools
 
 - **VS Code Extensions**: TypeScript, ESLint, Prettier
-- **Browser DevTools**: For debugging injected scripts
+- **Browser DevTools**: For debugging injected scripts and toggle mode
 - **Playwright Inspector**: For browser automation debugging
+- **Appium Inspector**: For mobile element inspection
+- **Framework DevTools**: React/Vue/Angular DevTools for context
+
+### Framework-Specific Debugging
+
+```bash
+# Debug React strategy
+DEBUG=best-locator:react node dist/index.js pick https://react-app.com --stack react
+
+# Debug mobile inspector
+DEBUG=best-locator:mobile node dist/index.js mobile-inspector app.apk android
+
+# Debug AI with framework context
+DEBUG=best-locator:ai node dist/index.js pick https://app.com --stack vue --ai --explain
+```
 
 ## 📚 Code Style Guide
 
 ### TypeScript Best Practices
 
 ```typescript
-// ✅ Good: Clear interfaces
+// ✅ Good: Framework-aware interfaces
 interface ElementInfo {
   tagName: string;
   attributes: Record<string, string>;
   textContent: string;
+  framework?: string; // Framework context
 }
 
-// ✅ Good: Explicit return types
-async function generateSelector(element: ElementInfo): Promise<string> {
-  // Implementation
+// ✅ Good: Strategy pattern implementation
+class ReactStrategy implements ISelectorGeneratorStrategy {
+  async generateSelector(element: ElementInfo): Promise<string> {
+    // React-specific logic with proper typing
+  }
 }
 
-// ✅ Good: Error handling
+// ✅ Good: Cross-platform error handling
 try {
-  const result = await riskyOperation();
+  const result = await this.strategySelector.generateSelector(element);
   return result;
 } catch (error) {
-  logger.error('Operation failed', error);
-  throw new Error('Detailed error message');
+  logger.error(`Strategy failed for ${element.framework}`, error);
+  throw new FrameworkError('Selector generation failed', element.framework);
 }
 ```
 
-### File Organization
+### Architecture Patterns
 
-- **One class per file**
-- **Descriptive file names**
-- **Group related functionality**
-- **Export from index files**
+- **Strategy Pattern**: For framework-specific logic
+- **Factory Pattern**: For creating appropriate strategies
+- **Observer Pattern**: For mobile inspector UI updates
+- **Command Pattern**: For CLI command implementations
 
 ## 🚦 Release Process
 
 ### Version Bumping
 ```bash
-# Patch release (bug fixes)
+# Patch release (bug fixes, minor framework improvements)
 npm version patch
 
-# Minor release (new features)
+# Minor release (new framework support, new commands)
 npm version minor
 
-# Major release (breaking changes)
+# Major release (breaking changes, architecture changes)
 npm version major
+```
+
+### Testing Before Release
+```bash
+# Comprehensive testing across platforms
+npm run test:web
+npm run test:mobile
+npm run test:frameworks
+npm run test:ai-providers
 ```
 
 ### Publishing
 ```bash
 npm run build
+npm run test:package
 npm publish
 ```
 
@@ -316,23 +480,35 @@ npm publish
 
 ### Before You Start
 - Check existing issues and discussions
-- Discuss major changes before implementing
-- Follow the existing code style
-- Write tests for new features
+- Discuss major changes (new framework support, architecture changes)
+- Follow the strategy pattern for framework extensions
+- Test across multiple platforms when applicable
 
 ### Pull Request Checklist
 - [ ] Code builds successfully
-- [ ] Tests pass
-- [ ] Documentation updated
-- [ ] Changes tested manually
-- [ ] Commit messages are clear
+- [ ] Framework-specific tests pass
+- [ ] Cross-platform functionality tested
+- [ ] Documentation updated (including new framework support)
+- [ ] Changes tested with AI providers
+- [ ] Mobile functionality tested (if applicable)
+- [ ] Commit messages are clear and descriptive
+
+### Framework Contribution Guidelines
+When adding new framework support:
+- [ ] Implement complete ISelectorGeneratorStrategy
+- [ ] Add framework-specific attribute priorities
+- [ ] Define CSS patterns to avoid
+- [ ] Include framework detection logic
+- [ ] Add configuration examples
+- [ ] Update documentation with framework details
 
 ### Code Review Process
-1. Maintainer reviews code
-2. Feedback addressed
-3. Final approval
-4. Merge to main
+1. Maintainer reviews code and architecture fit
+2. Framework-specific functionality verification
+3. Cross-platform impact assessment
+4. AI integration testing
+5. Final approval and merge
 
 ---
 
-**Ready to contribute?** Check out the **Testing Guide** for comprehensive testing strategies!
+**Ready to contribute?** Check out the **[Testing Guide](Testing-Guide)** for comprehensive testing strategies across frameworks and platforms!
