@@ -157,30 +157,227 @@ class StrategyFactory {
 
 ```mermaid
 graph TD
-    A[CLI Command] --> B[Command Handler]
-    B --> C{Is Web or Mobile?}
-    C -->|Web| D[Browser Manager]
-    C -->|Mobile| D2[Appium Inspector]
-    D --> E[Injected Script]
-    D2 --> E2[Appium DOM Snapshot]
-    E --> F[Element Selection]
-    E2 --> F
-    F --> G[Element Info Extraction]
-    G --> H[ARIA Calculator]
-    H --> I[Stack Strategy Resolver]
-    I --> J[Selected Strategy e.g. ReactStrategy]
-    J --> K{Use AI?}
-    K -->|Yes| L[AI Engine]
-    L --> M[AI Orchestrator]
-    M --> N[LLM Provider]
-    N --> O[Response Validation]
-    K -->|No| P[Rules Engine]
+    %% Entry Point
+    A[CLI Entry Point<br/>index.ts] --> B[Command Router]
     
-    O --> Q[Selector Result]
-    P --> Q
-    Q --> R[Framework Formatter]
-    R --> S[Final Selector]
-    S --> T[CLI Output]
+    %% Command Layer
+    B --> C{Command Type}
+    C -->|Web Single| D1[pick.ts]
+    C -->|Web Multiple| D2[pick-multiple.ts]
+    C -->|Web Toggle| D3[pick-toggle.ts]
+    C -->|Mobile Single| D4[pick-mobile.ts]
+    C -->|Mobile Multiple| D5[pick-mobile-multiple.ts]
+    C -->|Mobile Inspector| D6[mobile-inspector.ts]
+    C -->|Utility| D7[config.ts / validate.ts / ai-test.ts]
+    
+    %% Configuration System
+    D1 --> E[Config Manager<br/>config-manager.ts]
+    D2 --> E
+    D3 --> E
+    D4 --> E
+    D5 --> E
+    D6 --> E
+    D7 --> E
+    
+    %% Platform Detection
+    E --> F{Platform Type}
+    
+    %% Web Path
+    F -->|Web| G[Browser Manager<br/>browser-manager.ts]
+    G --> H[Playwright Browser Launch]
+    H --> I{Capture Mode}
+    I -->|Single| J1[single-picker.js]
+    I -->|Multiple| J2[multi-picker.js]
+    I -->|Toggle| J3[toggle-mode.js]
+    
+    %% Mobile Path
+    F -->|Mobile| K[Device Manager<br/>device-manager.ts]
+    K --> L[Appium Connection]
+    L --> M[Mobile Inspector UI<br/>mobile-ui/]
+    M --> N[Mobile Element Selection]
+    
+    %% Element Processing
+    J1 --> O[Element Capture<br/>element-capture.ts]
+    J2 --> O
+    J3 --> O
+    N --> O2[Mobile Element Capture<br/>mobile-element-capture.ts]
+    
+    %% Enhanced Element Info
+    O --> P[Element Info Extraction]
+    O2 --> P2[Mobile Element Info Extraction]
+    P --> Q[ARIA Calculator<br/>aria-calculator.ts]
+    P2 --> Q2[Mobile ARIA Processing]
+    
+    %% Stack Detection & Strategy Resolution
+    Q --> R[Stack Detector<br/>stack-detector.ts]
+    Q2 --> R2[Mobile Platform Detection]
+    R --> S[Strategy Resolver<br/>SelectorStrategyResolver.ts]
+    R2 --> S2[Mobile Strategy]
+    
+    %% Strategy Selection
+    S --> T{Selected Strategy}
+    T -->|React| U1[ReactSelectorStrategy.ts]
+    T -->|Angular| U2[AngularSelectorStrategy.ts]
+    T -->|Vue| U3[VueSelectorStrategy.ts]
+    T -->|ASP.NET| U4[ASPNetSelectorStrategy.ts]
+    T -->|Generic| U5[AgnosticSelectorStrategy.ts]
+    T -->|Auto-Detect| U6[Multiple Strategies]
+    
+    %% Generator System
+    U1 --> V[Generator Factory<br/>factory.ts]
+    U2 --> V
+    U3 --> V
+    U4 --> V
+    U5 --> V
+    U6 --> V
+    S2 --> V2[Mobile Generator<br/>mobile-selector-generator.ts]
+    
+    %% Framework-Specific Generators
+    V --> W{Framework Type}
+    W -->|Playwright| X1[PlaywrightGenerator.ts]
+    W -->|Cypress| X2[CypressGenerator.ts]
+    W -->|Selenium| X3[SeleniumGenerator.ts]
+    W -->|TestCafe| X4[TestCafeGenerator.ts]
+    W -->|WebdriverIO| X5[WebdriverIOGenerator.ts]
+    W -->|Legacy| X6[SelectorGenerator.ts]
+    
+    %% AI Enhancement Decision
+    X1 --> Y{AI Enabled?}
+    X2 --> Y
+    X3 --> Y
+    X4 --> Y
+    X5 --> Y
+    X6 --> Y
+    V2 --> Y2{AI Enabled?}
+    
+    %% AI Path
+    Y -->|Yes| Z[AI Engine<br/>ai-engine.ts]
+    Y2 -->|Yes| Z
+    Z --> AA[AI Orchestrator<br/>ai-orchestrator.ts]
+    AA --> BB[Provider Factory<br/>ai-provider-factory.ts]
+    BB --> CC{AI Provider}
+    CC -->|Local| DD[Ollama Provider<br/>ollama-provider.ts]
+    CC -->|Cloud| EE[OpenAI Provider<br/>openai-provider.ts]
+    DD --> FF[AI Response]
+    EE --> FF
+    FF --> GG[Response Validation & Normalization]
+    
+    %% Traditional Path
+    Y -->|No| HH[Traditional Rules Engine]
+    Y2 -->|No| HH2[Mobile Rules Engine]
+    HH --> II[Priority Attributes Check]
+    HH2 --> II2[Mobile Priority Check]
+    II --> JJ[ARIA Strategy]
+    II2 --> JJ2[Mobile Accessibility Check]
+    JJ --> KK[Semantic Attributes]
+    JJ2 --> KK2[Mobile Semantic Check]
+    KK --> LL[Stable CSS/ID]
+    KK2 --> LL2[Mobile Resource ID]
+    LL --> MM[Text Content]
+    LL2 --> MM2[Mobile Text/Content-Desc]
+    MM --> NN[Fallback Strategy]
+    MM2 --> NN2[Mobile Fallback]
+    
+    %% Selector Result Convergence
+    GG --> OO[Selector Result<br/>SelectorResult]
+    NN --> OO
+    NN2 --> OO2[Mobile Selector Result]
+    
+    %% Enhancement System
+    OO --> PP[Enhancement Pipeline]
+    OO2 --> PP2[Mobile Enhancement]
+    PP --> QQ[Stability Validator<br/>StabilityValidator.ts]
+    PP2 --> QQ2[Mobile Stability Check]
+    QQ --> RR[ARIA Enhancer<br/>ARIAEnhancer.ts]
+    QQ2 --> RR2[Mobile ARIA Enhancement]
+    RR --> SS[AI Enhancer<br/>AIEnhancer.ts]
+    RR2 --> SS2[Mobile AI Enhancement]
+    
+    %% Framework Formatting
+    SS --> TT[Framework Formatter<br/>framework-formatter.ts]
+    SS2 --> TT2[Mobile Framework Formatter]
+    TT --> UU{Target Framework}
+    TT2 --> UU2{Mobile Platform}
+    
+    %% Web Framework Formatters
+    UU -->|Playwright| VV1[playwright-formatter.ts]
+    UU -->|Cypress| VV2[cypress-formatter.ts]
+    UU -->|Selenium| VV3[selenium-formatter.ts]
+    UU -->|TestCafe| VV4[testcafe-formatter.ts]
+    UU -->|WebdriverIO| VV5[webdriverio-formatter.ts]
+    
+    %% Mobile Platform Formatters
+    UU2 -->|iOS/Android| WW1[appium-formatter.ts]
+    
+    %% Language Output
+    VV1 --> XX[Language Adaptation]
+    VV2 --> XX
+    VV3 --> XX
+    VV4 --> XX
+    VV5 --> XX
+    WW1 --> XX2[Mobile Language Adaptation]
+    
+    XX --> YY{Output Language}
+    XX2 --> YY2{Mobile Output Language}
+    YY -->|TypeScript| ZZ1[TypeScript Code]
+    YY -->|JavaScript| ZZ2[JavaScript Code]
+    YY -->|Python| ZZ3[Python Code]
+    YY -->|Java| ZZ4[Java Code]
+    YY -->|C#| ZZ5[C# Code]
+    
+    YY2 -->|TypeScript| AAA1[Mobile TypeScript]
+    YY2 -->|JavaScript| AAA2[Mobile JavaScript]
+    YY2 -->|Python| AAA3[Mobile Python]
+    YY2 -->|Java| AAA4[Mobile Java]
+    YY2 -->|C#| AAA5[Mobile C#]
+    
+    %% Final Output Processing
+    ZZ1 --> BBB[Selector Processor<br/>selector-processor.ts]
+    ZZ2 --> BBB
+    ZZ3 --> BBB
+    ZZ4 --> BBB
+    ZZ5 --> BBB
+    AAA1 --> BBB2[Mobile Selector Processor]
+    AAA2 --> BBB2
+    AAA3 --> BBB2
+    AAA4 --> BBB2
+    AAA5 --> BBB2
+    
+    %% Output & Utilities
+    BBB --> CCC[Terminal Output<br/>logger.ts]
+    BBB2 --> CCC
+    BBB --> DDD[Clipboard Copy]
+    BBB2 --> DDD
+    BBB --> EEE[Confidence Display]
+    BBB2 --> EEE
+    BBB --> FFF[AI Explanation<br/>if --explain]
+    BBB2 --> FFF
+    
+    %% Error Handling & Validation
+    CCC --> GGG[Validation System<br/>selector-validator.ts]
+    GGG --> HHH[Performance Monitoring]
+    HHH --> III[Final CLI Output]
+
+    %% Styling
+    classDef entryPoint fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef command fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef config fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef platform fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef script fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef strategy fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+    classDef ai fill:#e3f2fd,stroke:#0d47a1,stroke-width:2px
+    classDef formatter fill:#fef7ff,stroke:#4a148c,stroke-width:2px
+    classDef output fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+    
+    class A entryPoint
+    class D1,D2,D3,D4,D5,D6,D7 command
+    class E config
+    class G,K platform
+    class J1,J2,J3 script
+    class U1,U2,U3,U4,U5,U6 strategy
+    class Z,AA,BB,CC,DD,EE ai
+    class VV1,VV2,VV3,VV4,VV5,WW1 formatter
+    class CCC,DDD,EEE,FFF,III output
 ```
 
 ### Key Decision Points
