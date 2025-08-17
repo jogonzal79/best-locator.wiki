@@ -359,15 +359,15 @@ graph TD
     HHH --> III[Final CLI Output]
 
     %% Styling
-    classDef entryPoint fill:#e1f5fe,stroke:#01579b,stroke-width:2px
-    classDef command fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
-    classDef config fill:#fff3e0,stroke:#e65100,stroke-width:2px
-    classDef platform fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
-    classDef script fill:#fce4ec,stroke:#880e4f,stroke-width:2px
-    classDef strategy fill:#f1f8e9,stroke:#33691e,stroke-width:2px
-    classDef ai fill:#e3f2fd,stroke:#0d47a1,stroke-width:2px
-    classDef formatter fill:#fef7ff,stroke:#4a148c,stroke-width:2px
-    classDef output fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+    classDef entryPoint fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000
+    classDef command fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000
+    classDef config fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
+    classDef platform fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000
+    classDef script fill:#fce4ec,stroke:#880e4f,stroke-width:2px,color:#000
+    classDef strategy fill:#f1f8e9,stroke:#33691e,stroke-width:2px,color:#000
+    classDef ai fill:#e3f2fd,stroke:#0d47a1,stroke-width:2px,color:#000
+    classDef formatter fill:#fef7ff,stroke:#4a148c,stroke-width:2px,color:#000
+    classDef output fill:#e0f2f1,stroke:#00695c,stroke-width:2px,color:#000
     
     class A entryPoint
     class D1,D2,D3,D4,D5,D6,D7 command
