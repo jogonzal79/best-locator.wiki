@@ -7,29 +7,82 @@ Deep dive into Best-Locator's technical architecture, design patterns, and imple
 Best-Locator follows a layered architecture with clear separation of concerns and framework-aware intelligence:
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                      CLI Interface Layer                     │
-│    (Entry Point, Argument Parsing, Help & Version Flags)     │
-├──────────────────────────────────────────────────────────────┤
-│                    Command Handlers Layer                    │
-│      (pick, pick-toggle, pick-mobile, validate, etc.)        │
-├──────────────────────────────────────────────────────────────┤
-│                     Core Business Logic                      │
-│  ┌────────────────────┐  ┌────────────────────┐  ┌───────────┐│
-│  │ Selector Generator │  │     AI Engine      │  │ Formatter ││
-│  └────────────────────┘  └────────────────────┘  └───────────┘│
-│  ┌────────────────────┐                                      │
-│  │ Stack Strategy Map │  ← react | vue | aspnet | etc.       │
-│  └────────────────────┘                                      │
-├──────────────────────────────────────────────────────────────┤
-│                   Infrastructure Layer                       │
-│  ┌────────────────────┐ ┌──────────────────┐ ┌──────────────┐│
-│  │ Browser Manager    │ │ Logger           │ │ Config Loader││
-│  └────────────────────┘ └──────────────────┘ └──────────────┘│
-│  ┌────────────────────┐                                      │
-│  │ Mobile Inspector   │  ← Appium Client Wrapper             │
-│  └────────────────────┘                                      │
-└──────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                    CLI Interface Layer                                    │
+│         (Entry Point, Command Router, Argument Parsing, Help & Version Flags)             │
+├────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                  Command Handlers Layer                                   │
+│    ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────────────┐ │
+│    │   Web Commands  │ │ Mobile Commands │ │ Utility Commands│ │   Shared Processors     │ │
+│    │ • pick          │ │ • pick-mobile   │ │ • config        │ │ • element-capture       │ │
+│    │ • pick-multiple │ │ • pick-mobile-  │ │ • validate      │ │ • mobile-element-       │ │
+│    │ • pick-toggle   │ │   multiple      │ │ • ai-test       │ │   capture               │ │
+│    │ • go            │ │ • mobile-       │ │ • init          │ │ • selector-processor    │ │
+│    │                 │ │   inspector     │ │ • hello         │ │                         │ │
+│    └─────────────────┘ └─────────────────┘ └─────────────────┘ └─────────────────────────┘ │
+├────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                   Core Business Logic                                     │
+│  ┌─────────────────────┐ ┌─────────────────────┐ ┌────────────────────┐ ┌────────────────┐ │
+│  │   Generator System  │ │     AI Engine       │ │  Strategy System   │ │ Formatter      │ │
+│  │ • GeneratorFactory  │ │ • ai-engine.ts      │ │ • ReactStrategy    │ │ System         │ │
+│  │ • PlaywrightGen     │ │ • ai-orchestrator   │ │ • AngularStrategy  │ │ • Web          │ │
+│  │ • CypressGen        │ │ • OllamaProvider    │ │ • VueStrategy      │ │   Formatters   │ │
+│  │ • SeleniumGen       │ │ • OpenAIProvider    │ │ • ASPNetStrategy   │ │ • Mobile       │ │
+│  │ • TestCafeGen       │ │ • PromptTemplates   │ │ • AgnosticStrategy │ │   Formatters   │ │
+│  │ • WebdriverIOGen    │ │ • Response          │ │ • StackDetector    │ │ • Multi-       │ │
+│  │ • MobileGen         │ │   Validation        │ │ • StrategyResolver │ │   Language     │ │
+│  └─────────────────────┘ └─────────────────────┘ └────────────────────┘ └────────────────┘ │
+│  ┌─────────────────────┐                                                                   │
+│  │ Enhancement System  │ ← Stability Validation, ARIA Enhancement, AI Enhancement         │
+│  │ • StabilityValidator│                                                                   │
+│  │ • ARIAEnhancer      │                                                                   │
+│  │ • AIEnhancer        │                                                                   │
+│  │ • FallbackStrategies│                                                                   │
+│  └─────────────────────┘                                                                   │
+├────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                 Infrastructure Layer                                       │
+│  ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌──────────────┐ │
+│  │   Browser Manager   │ │   Device Manager    │ │   Mobile Inspector  │ │ Config &     │ │
+│  │ • Playwright        │ │ • Appium Client     │ │ • Web UI Server     │ │ Logging      │ │
+│  │   Integration       │ │ • iOS/Android       │ │ • Element Overlay   │ │ • Config     │ │
+│  │ • Script Injection  │ │   Capabilities      │ │ • Screenshot API    │ │   Manager    │ │
+│  │ • Navigation        │ │ • Device Sessions   │ │ • Selection API     │ │ • Logger     │ │
+│  │   Detection         │ │ • Element Capture   │ │ • Express Server    │ │ • Type       │ │
+│  │                     │ │                     │ │                     │ │   System     │ │
+│  └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └──────────────┘ │
+│  ┌─────────────────────┐                                                                   │
+│  │  Injected Scripts   │ ← Client-side JavaScript for Element Selection                   │
+│  │ • single-picker.js  │                                                                   │
+│  │ • multi-picker.js   │                                                                   │
+│  │ • toggle-mode.js    │   (Advanced navigation, state persistence, performance)          │
+│  └─────────────────────┘                                                                   │
+├────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                   Processing Pipeline                                      │
+│  ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌──────────────┐ │
+│  │  Element Analysis   │ │   Selector Gen      │ │   Enhancement       │ │   Output     │ │
+│  │ • ARIA Calculation  │ │ • Strategy          │ │ • Validation        │ │   Processing │ │
+│  │ • Stack Detection   │ │   Resolution        │ │ • AI Enhancement    │ │ • Terminal   │ │
+│  │ • Context Gathering │ │ • AI or Traditional │ │ • Stability Check   │ │   Display    │ │
+│  │ • Shadow DOM        │ │   Rules Engine      │ │ • Fallback          │ │ • Clipboard  │ │
+│  │ • iframe Support    │ │ • Priority Attrs    │ │   Strategies        │ │   Copy       │ │
+│  │                     │ │ • Framework Optim   │ │                     │ │ • Confidence │ │
+│  └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └──────────────┘ │
+├────────────────────────────────────────────────────────────────────────────────────────────┤
+│                                   Data Flow & Types                                       │
+│  ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ ┌──────────────┐ │
+│  │   Element Info      │ │   Selector Result   │ │   Page Context      │ │   Config     │ │
+│  │ • TagName, ID       │ │ • Selector String   │ │ • URL, Title        │ │   Types      │ │
+│  │ • Classes, Attrs    │ │ • Confidence Score  │ │ • Stack Detection   │ │ • Framework  │ │
+│  │ • Text Content      │ │ • Strategy Type     │ │ • Mobile Platform   │ │   Settings   │ │
+│  │ • ARIA Properties   │ │ • AI Enhanced       │ │ • Device Info       │ │ • AI Config  │ │
+│  │ • Mobile Bounds     │ │ • Reasoning         │ │                     │ │ • Timeouts   │ │
+│  └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └──────────────┘ │
+└────────────────────────────────────────────────────────────────────────────────────────────┘
+
+                                         Data Flow:
+   ElementInfo → Strategy Resolution → Selector Generation → Enhancement → Formatting → Output
+                                   ↓                    ↑
+                               AI Engine ←→ Enhancement System
 ```
 
 ## 🧠 Core Architecture Patterns
