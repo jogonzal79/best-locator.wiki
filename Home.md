@@ -47,6 +47,8 @@ It helps developers and QA engineers create **robust**, **readable**, and **main
 - ✅ **Playwright**
 - ✅ **Selenium**
 - ✅ **Cypress**
+- ✅ **TestCafe**
+- ✅ **WebdriverIO**
 
 ---
 
