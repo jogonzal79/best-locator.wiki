@@ -49,13 +49,14 @@ It helps developers and QA engineers create **robust**, **readable**, and **main
 - ✅ **Cypress**
 - ✅ **TestCafe**
 - ✅ **WebdriverIO**
+- ✅ **Appium**
 
 ---
 
 ## ✨ Key Features
 
 - 🤖 **Hybrid AI Engine** — Combines deterministic rules with AI-powered analysis  
-- 🎨 **Multiple Frameworks** — Support for Playwright, Selenium, and Cypress  
+- 🎨 **Multiple Frameworks** — Support for Playwright, Selenium, Cypress, TestCafe, WebdriverIO and Appium
 - 🔄 **Toggle Mode** — Interactive element selection with organic navigation  
 - ♿ **ARIA Context** — Accessibility-aware selector generation  
 - 🛡️ **Robust Selectors** — Stable under UI changes  
